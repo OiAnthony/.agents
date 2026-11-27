@@ -195,73 +195,73 @@
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "6fd20b48a4a39f19438a0427ece0146a6341d17c",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/artifacts/SKILL.md",
-      "skillFolderHash": "e24b0c7c797d43b6230ca4883782b1f99a024281",
+      "skillFolderHash": "4b43feab414ad0b272b5befaca2d0bad4991bf76",
       "pluginName": "ryugi-artifacts",
       "installedAt": "2026-11-17T11:18:26.858Z",
-      "updatedAt": "2026-11-26T01:41:29.136Z"
+      "updatedAt": "2026-11-27T01:09:41.198Z"
     },
     "interface-craft": {
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "1da88214f06fd101158377e2c830d6d716b05d31",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/interface-craft/SKILL.md",
-      "skillFolderHash": "413e03e6e5b7343d21df6d51bc7951e96ce0c44b",
+      "skillFolderHash": "e3f0b6b819c6dddf4b706253f554ea4962939851",
       "pluginName": "ryugi-artifacts",
       "installedAt": "2026-11-17T11:18:26.860Z",
-      "updatedAt": "2026-11-20T01:11:06.562Z"
+      "updatedAt": "2026-11-27T01:09:42.157Z"
     },
     "brainstorming": {
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "fe17c7be2692fa44e8ba2564b88d3b4488091a35",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/brainstorming/SKILL.md",
-      "skillFolderHash": "d831c58742099e609837e0324bab0d7e7916b101",
+      "skillFolderHash": "07a82503d70fa8a1ddd9c17401aec6c77f7f7912",
       "installedAt": "2026-11-18T14:20:58.564Z",
-      "updatedAt": "2026-11-21T01:06:17.313Z"
+      "updatedAt": "2026-11-27T01:09:43.136Z"
     },
     "executing-specs": {
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "0e5f03594b723f4248b46bbf213c2fb75163c271",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/executing-specs/SKILL.md",
-      "skillFolderHash": "4f3349a71d4315b2977f88b4d85a9b7b0f53b50b",
+      "skillFolderHash": "eaa31e5db0bfca6dc291ffdc4dcc854549ae4c79",
       "installedAt": "2026-11-18T14:20:58.565Z",
-      "updatedAt": "2026-11-23T01:08:29.136Z"
+      "updatedAt": "2026-11-27T01:09:44.149Z"
     },
     "systematic-debugging": {
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "60209ae4e667e3f3142724721e553c5e9216bab5",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/systematic-debugging/SKILL.md",
-      "skillFolderHash": "cfbc724ee24b9683bd235b79284f9b92532344f6",
+      "skillFolderHash": "f12a2ad80ac6c3784ee4e5dedbe71b064d6f0912",
       "installedAt": "2026-11-18T14:20:58.567Z",
-      "updatedAt": "2026-11-18T14:20:58.567Z"
+      "updatedAt": "2026-11-27T01:09:44.668Z"
     },
     "test-driven-development": {
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "60209ae4e667e3f3142724721e553c5e9216bab5",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/test-driven-development/SKILL.md",
-      "skillFolderHash": "4f5a4eaf1cf2f3270d0fbebd67fbddbd5f643c44",
+      "skillFolderHash": "9bf4120d6fead937d3528bb57c89d68d6cf80d93",
       "installedAt": "2026-11-18T14:20:58.568Z",
-      "updatedAt": "2026-11-18T14:20:58.568Z"
+      "updatedAt": "2026-11-27T01:09:45.141Z"
     },
     "using-git-worktrees": {
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "60209ae4e667e3f3142724721e553c5e9216bab5",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/using-git-worktrees/SKILL.md",
-      "skillFolderHash": "2aec13d4e96c7294671e45a89800001878bc13d2",
+      "skillFolderHash": "6a91e194d73bcc78c4421db7cba5dd3ed2f8f0ec",
       "installedAt": "2026-11-18T14:20:58.572Z",
-      "updatedAt": "2026-11-18T14:20:58.572Z"
+      "updatedAt": "2026-11-27T01:09:45.540Z"
     },
     "using-ryugi": {
       "source": "Innei/ryugi",
@@ -277,21 +277,21 @@
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "0e5f03594b723f4248b46bbf213c2fb75163c271",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": "skills/verifying/SKILL.md",
-      "skillFolderHash": "2a741abaed35f4479f57950b27cc41dbe96e2308",
+      "skillFolderHash": "432e109f3838f7f192950b4538c78ded1be4d4d6",
       "installedAt": "2026-11-18T14:20:58.577Z",
-      "updatedAt": "2026-11-23T01:08:29.252Z"
+      "updatedAt": "2026-11-27T01:09:46.080Z"
     },
     "writing-skills": {
       "source": "Innei/ryugi",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/ryugi.git",
-      "commit": "6fd20b48a4a39f19438a0427ece0146a6341d17c",
+      "commit": "9bf9cd6ad377592665b0605be7cb07af4270303e",
       "skillPath": ".claude/skills/writing-skills/SKILL.md",
-      "skillFolderHash": "91cba5ce65dec33cf7fc3b092774867057c3458e",
+      "skillFolderHash": "8100a850e714dd09a6654cbc4476a5424cc2ec76",
       "installedAt": "2026-11-18T14:20:58.578Z",
-      "updatedAt": "2026-11-26T01:41:29.580Z"
+      "updatedAt": "2026-11-27T01:09:46.593Z"
     }
   },
   "dismissed": {

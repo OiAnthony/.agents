@@ -1,3 +1,15 @@
+## 2026-11-27
+
+- **artifacts**：切换到 Artideck 名称和启动入口，兼容读取原有 Ryugi 数据与缓存。
+- **interface-craft**：更新界面设计、产物和验证流程的技能引用。
+- **brainstorming**：更新设计讨论和原型协作中的技能引用及设计文档存放约定。
+- **executing-specs**：调整规格执行工作区的存放位置，并兼容已有 Ryugi 工作区。
+- **systematic-debugging**：更新故障复现、测试与验证流程的技能引用。
+- **test-driven-development**：更新实施前工作区选择的技能引用。
+- **using-git-worktrees**：更新规格执行工作区的检查位置。
+- **verifying**：更新验证报告和修复流程的技能引用。
+- **writing-skills**：更新技能编写指南中的工作流和运行环境引用。
+
 ## 2026-11-26
 
 - **archify**：新增本地两个 Git 提交之间的离线代码评审和 Markdown 导出，改进变更图标记与布局。
