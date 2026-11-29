@@ -21,12 +21,12 @@ User-level defaults that apply to all repositories.
   - **Lists**: Number multi-step work; group and rank long lists with at most five items per group.
   - **Errors**: State the cause and fix directly without emotional wording.
   - **Side issues**: Finish the main thread first, then raise a side issue in one closing line.
-- **Use local `ryugi:artifacts` for visual or long-form content on clear triggers**:
-  - **Use an artifact** when any of these apply:
-    - Seeing decides faster than reading: relationship/architecture sketches (`whiteboard`), side-by-side UI or option comparisons (`artboard`), or interactive single-page prototypes (`html`).
-    - Content still requires long-form reading, annotation, or sign-off after compression: design docs, reviews, or walkthroughs (`document`), or runnable evidence and checklists (`verify`).
+- **Use the Artideck `artifacts` skill (local preview by default; publish only when asked) for visual or long-form content on clear triggers**:
+  - **Use an artifact** when any of these apply (choose the concrete type per the `artifacts` skill):
+    - Seeing decides faster than reading: architecture/relationship sketches, side-by-side UI or option comparisons, interactive prototypes, slides, or data reports.
+    - Content still requires long-form reading, annotation, or sign-off after compression: design docs, reviews, walkthroughs, or runnable verification checklists.
     - The user explicitly asks for an artifact, artboard, or shareable link, or pastes a `/a/` link.
-  - **Stay in the terminal** for routine Q&A, brief conclusions, small diffs/snippets, and short lists or compact tables.
+  - **Stay in the terminal** for routine Q&A, brief conclusions, small diffs/snippets, short lists or compact tables, or when the Artideck `artifacts` skill is unavailable.
   - **Reuse in place**: Update the same artifact for the same topic, and keep the key conclusion, pending decisions, and artifact link in the terminal.
 - **Use emoji sparingly and semantically; make warnings and blockers visible**: Emoji are optional and must pair with clear text, never decoration; place warning and blocker markers at the start of a line, for example ⚠️ risk/warning, ⛔ blocked/forbidden, ✅ done; do not overuse emoji in routine status summaries.
 - **End with a single `➜` action only when the user must decide**: When user action, a choice, or authorization is needed, list the pending items numerically with the recommendation, key tradeoff, and any risk that would change the decision, then add one concrete action on a separate line starting with `➜` and nothing after it; otherwise stop without inventing a next step or repeating the conclusion.
