@@ -159,10 +159,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "skillFolderHash": "235e068f9d3fc2402691a14e3e0f4b8ca4b070cb",
+      "skillFolderHash": "5bfd574e6bc344bde0bb7d30bcbf3e0590a877e3",
       "installedAt": "2026-10-28T12:11:34.745Z",
-      "updatedAt": "2026-11-26T01:41:28.902Z",
-      "commit": "2fc5e1459efbbf06d92c7306517c286bf12490cf"
+      "updatedAt": "2026-11-30T00:57:10.069Z",
+      "commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972"
     },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
@@ -397,11 +397,11 @@
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "commit": "942df8d2113ac7fb8197b0a648956b9e4165943a",
+      "commit": "3d02484fd5f14d624160d7b07cefbffd5e667550",
       "skillPath": "skills/poteto-help/SKILL.md",
-      "skillFolderHash": "60166b95c259a8fe0a5ec9f5ad6e710665fb85f6",
+      "skillFolderHash": "e4278a3bad8304b7eb1502af7cb264f24363240b",
       "installedAt": "2026-11-29T17:13:36.853Z",
-      "updatedAt": "2026-11-29T17:13:36.853Z"
+      "updatedAt": "2026-11-30T00:57:10.241Z"
     },
     "poteto-mode": {
       "source": "backnotprop/pstack",
@@ -717,11 +717,11 @@
       "source": "backnotprop/pstack",
       "sourceType": "github",
       "sourceUrl": "https://github.com/backnotprop/pstack.git",
-      "commit": "942df8d2113ac7fb8197b0a648956b9e4165943a",
+      "commit": "3d02484fd5f14d624160d7b07cefbffd5e667550",
       "skillPath": "skills/statechart/SKILL.md",
-      "skillFolderHash": "bc53a83a64b6400b481c50681e078332c5180ec1",
+      "skillFolderHash": "f02f95cb9793ef41802e30fa74c1b8c6f0192639",
       "installedAt": "2026-11-29T17:13:36.874Z",
-      "updatedAt": "2026-11-29T17:13:36.874Z"
+      "updatedAt": "2026-11-30T00:57:23.665Z"
     },
     "swarm": {
       "source": "backnotprop/pstack",
