@@ -792,6 +792,16 @@
       "skillFolderHash": "6d3bb5eaeb80eb7fcc788f38da777094d63d53b6",
       "installedAt": "2026-11-29T17:13:36.879Z",
       "updatedAt": "2026-11-29T17:13:36.879Z"
+    },
+    "reverse-engineer-anything": {
+      "source": "morluto/rea",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/morluto/rea.git",
+      "commit": "8306fba96094653ebd617b58d455d79154979e6a",
+      "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
+      "skillFolderHash": "617c6a5b920bdf040b6cf00d38a87c50235a9632",
+      "installedAt": "2026-11-30T02:59:38.654Z",
+      "updatedAt": "2026-11-30T02:59:38.654Z"
     }
   },
   "dismissed": {
