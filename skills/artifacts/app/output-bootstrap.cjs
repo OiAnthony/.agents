@@ -23,6 +23,7 @@ var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__ge
 let node_fs = require("node:fs");
 let node_os = require("node:os");
 let node_path = require("node:path");
+let node_util = require("node:util");
 node_fs = __toESM(node_fs, 1);
 node_os = __toESM(node_os, 1);
 node_path = __toESM(node_path, 1);
@@ -334,6 +335,26 @@ function result(data, completion = { kind: "succeeded" }, extra = {}) {
 		...extra
 	};
 }
+// src/core/cli/output/text.ts
+const graphemes = new Intl.Segmenter(void 0, { granularity: "grapheme" });
+const cleanText = (text) => (0, node_util.stripVTControlCharacters)(text).replaceAll(/[\p{Cc}]/gu, (char) => char === "\n" || char === "	" ? char : " ");
+const inlineText = (text) => cleanText(text).replaceAll(/[\n\t]/g, " ");
+/** Terminal columns, rather than UTF-16 code units (including joined emoji). */
+function displayWidth(text) {
+	let width = 0;
+	for (const { segment } of graphemes.segment(inlineText(text))) {
+		if (/^[\p{Mark}\p{Cf}]+$/u.test(segment)) continue;
+		if (/[\p{Emoji_Presentation}\uFE0F\u20E3]/u.test(segment)) {
+			width += 2;
+			continue;
+		}
+		const cp = segment.codePointAt(0);
+		width += cp >= 4352 && (cp <= 4447 || cp === 9001 || cp === 9002 || cp >= 11904 && cp <= 42191 && cp !== 12351 || cp >= 44032 && cp <= 55203 || cp >= 63744 && cp <= 64255 || cp >= 65040 && cp <= 65049 || cp >= 65072 && cp <= 65135 || cp >= 65281 && cp <= 65376 || cp >= 65504 && cp <= 65510 || cp >= 131072 && cp <= 262141) ? 2 : 1;
+	}
+	return width;
+}
+const outputWidth = () => Math.max(20, Math.min(process.stdout.columns || 80, 120));
+const padColumns = (text, width) => text + " ".repeat(Math.max(0, width - displayWidth(text)));
 // src/core/cli/output/time.ts
 const ISO = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/;
 const two = (n) => String(n).padStart(2, "0");
@@ -357,7 +378,7 @@ function recoveryActions(error, subject) {
 	}] : []);
 }
 // src/core/cli/output/render.ts
-const clean = (text) => text.replaceAll(/\p{Cc}/gu, " ");
+const clean = inlineText;
 function flatten(value, nested = false) {
 	if (value === null || value === void 0) return "";
 	if (Array.isArray(value)) return value.map((item) => flatten(item, true)).join(", ");
@@ -374,17 +395,30 @@ const scalar = (value, path, loose) => {
 	}
 	return flatten(value);
 };
-const absent = (value, fallback) => value === void 0 || value === null || value === "" || value === false || fallback !== void 0 && value === fallback;
+const absent = (value, fallback, meaningfulFalse = false) => value === void 0 || value === null || value === "" || value === false && !meaningfulFalse || fallback !== void 0 && value === fallback;
 const EXIT_WORDS = {
-	1: "FAILED",
-	2: "NEEDS YOU",
-	3: "ISSUES",
-	4: "INCOMPLETE",
-	5: "PARTIAL",
-	130: "INTERRUPTED",
-	143: "INTERRUPTED"
+	1: "failed",
+	2: "needs action",
+	3: "issues",
+	4: "incomplete",
+	5: "partial",
+	130: "interrupted",
+	143: "interrupted"
 };
-const statusWord = (status, code) => code ? EXIT_WORDS[code] ?? "FAILED" : clean(status).replaceAll("_", " ").toUpperCase();
+const statusWord = (status, code) => {
+	const word = clean(status).replaceAll("_", " ").toLowerCase();
+	if (code && (!word || [
+		"published",
+		"complete",
+		"clean",
+		"ok",
+		"ready",
+		"saved",
+		"installed",
+		"done"
+	].includes(word))) return EXIT_WORDS[code] ?? "failed";
+	return word;
+};
 const commandName = (id) => {
 	const words = id.replaceAll(/[._]/g, " ").trim();
 	return words ? words[0].toUpperCase() + words.slice(1) : "Command";
@@ -393,7 +427,7 @@ function pageText(page) {
 	const offset = page.offset ?? 0;
 	if (!page.hasMore && offset === 0) return null;
 	const of = page.total === null ? "" : ` of ${page.total}`;
-	const cursor = page.hasMore && page.nextCursor ? ` · cursor ${page.nextCursor}` : "";
+	const cursor = "";
 	if (page.offset === void 0) return `${page.returned}${of} shown${page.total === null && page.hasMore ? " · more available" : ""}${cursor}`;
 	return `${page.returned ? `${offset + 1}–${offset + page.returned}` : "none"}${of}${cursor}`;
 }
@@ -401,45 +435,81 @@ const quote = (value) => /^[\w./:@=+-]+$/.test(value) ? value : `'${value.replac
 function actionText(action) {
 	return action.kind === "command" ? action.argv.map(quote).join(" ") : action.url;
 }
-const effectLines = (effects) => effects.map((effect) => `Effect: ${clean(effect.operation)} ${clean(effect.target)} · ${effect.state}`);
+const effectIdentity = (effect, index) => JSON.stringify([index, effect]);
 const lastSegment = (path) => path.split(".").filter(Boolean).at(-1) ?? path;
-function renderText(view, wire, options, collection, requiredFields = [], code = 0) {
-	const head = [
-		statusWord(view.status, code),
+function renderText(view, wire, options, collection, requiredFields = [], code = 0, covered = /* @__PURE__ */ new Set()) {
+	const lines = [[
+		clean(view.heading),
 		view.subject && clean(view.subject),
-		view.summary && clean(view.summary)
-	].filter(Boolean);
-	const lines = [head.length ? `${clean(view.heading)}: ${head.join(" · ")}` : clean(view.heading)];
+		statusWord(view.status, code),
+		view.compact && view.summary && clean(view.summary)
+	].filter(Boolean).join(" · ")];
+	if (!view.compact && view.summary) lines.push(clean(view.summary));
+	const links = /* @__PURE__ */ new Set();
+	const printedPages = /* @__PURE__ */ new Set();
+	const metadataKeys = /* @__PURE__ */ new Set([
+		"snapshot",
+		"receipt",
+		"delivery",
+		"cursor"
+	]);
+	const append = (text, indent = 0, continuation = indent) => {
+		cleanText(text).split("\n").forEach((part, i) => lines.push(" ".repeat(i ? continuation : indent) + part));
+	};
+	const trackLink = (input) => {
+		if (typeof input === "string" && /^https?:\/\/\S+$/.test(input)) links.add(input);
+	};
+	const cover = (claims, printed = /* @__PURE__ */ new Set()) => {
+		for (const claim of claims ?? []) {
+			const effect = wire.effects?.[claim.index];
+			if (effect && (!claim.fields || claim.fields.every((key) => printed.has(key)))) covered.add(effectIdentity(effect, claim.index));
+		}
+	};
+	cover(view.effects);
 	const omissions = [...wire.omitted ?? []];
 	const selected = (key, required = false) => required || requiredFields.includes(key) || !options.fields || options.fields.includes(key);
-	const value = (input, path, loose = false) => clean(scalar(input, path, loose));
-	const cell = (label, key, input, path, positional, fallback, loose = false) => {
-		if (absent(input, fallback)) return null;
+	const value = (input, path, loose = false) => cleanText(scalar(input, path, loose));
+	const cell = (label, key, input, path, positional, fallback, loose = false, meaningfulFalse = false) => {
+		if (absent(input, fallback, meaningfulFalse)) return null;
 		const name = clean(label ?? key);
 		if (input === true) return name;
-		const text = value(input, path, loose);
-		return positional ? text : `${name} ${text}`;
+		const text = input === false ? "no" : value(input, path, loose);
+		return positional ? text : `${name}: ${text}`;
 	};
 	const facts = (items, loose = false) => {
 		for (const item of items) {
-			if (!collection && !selected(item.binding.key, item.required)) continue;
-			if (absent(item.binding.value)) continue;
-			const text = item.binding.value === true ? "yes" : value(item.binding.value, `data.${item.binding.key}`, loose);
-			lines.push(`${clean(item.label)}: ${text}`);
+			if (!collection && !selected(item.binding.key, item.required) && !metadataKeys.has(item.binding.key)) continue;
+			if (["project", "artifact"].includes(item.binding.key) && item.binding.value === view.subject) continue;
+			if (absent(item.binding.value, void 0, item.required || item.showFalse || options.fields?.includes(item.binding.key))) continue;
+			const text = item.binding.value === true ? "yes" : item.binding.value === false ? "no" : value(item.binding.value, `data.${item.binding.key}`, loose);
+			append(`${clean(item.label)}: ${text}`, 0, 2);
+			trackLink(item.binding.value);
 		}
 	};
 	const metadata = (items, path) => items.map((item) => cell(item.label, item.binding.key, item.binding.value, `${path}.${item.binding.key}`, item.positional)).filter((text) => text !== null).join(" · ");
 	const title = (text, summary) => {
-		if (text) lines.push(summary ? `${clean(text)} · ${clean(summary)}` : clean(text));
+		if (text) {
+			if (lines.at(-1) !== "") lines.push("");
+			lines.push(summary ? `${clean(text)} · ${clean(summary)}` : clean(text));
+		}
 	};
-	const pageLine = (page) => {
-		const text = page && pageText(page);
+	const pageLine = (page, scope, supplied = []) => {
+		if (!page) return;
+		const key = JSON.stringify([scope, page]);
+		if (printedPages.has(key)) return;
+		printedPages.add(key);
+		if (page.snapshot && !supplied.some((item) => item.binding.key === "snapshot" && item.binding.value === page.snapshot)) lines.push(`Snapshot: ${clean(page.snapshot)}`);
+		const text = pageText(page);
 		if (text) lines.push(text);
+		if (page.hasMore && page.nextCursor) lines.push(`Cursor: ${clean(page.nextCursor)}`);
 	};
 	facts(view.facts);
+	const sectionVisible = (section) => section.kind === "fields" || !!collection || selected(section.key) || section.kind === "records" && !!options.fields?.some((key) => section.columns.some((column) => column.key === key));
 	const errorActions = wire.error ? recoveryActions(wire.error) : [];
 	if (wire.error) {
-		lines.push(`${clean(wire.error.code)}: ${clean(wire.error.message)}`);
+		const summary = view.errorSummary;
+		const message = summary && view.sections.some((section) => section.kind !== "fields" && section.key === summary.section && sectionVisible(section)) ? summary.text : wire.error.message;
+		append(`${clean(wire.error.code)}: ${message}`, 0, 2);
 		if (wire.error.httpStatus !== void 0 && wire.error.httpStatus >= 500) lines.push(`HTTP: ${wire.error.httpStatus}`);
 		const details = wire.error.details;
 		if (details && typeof details === "object" && !Array.isArray(details)) {
@@ -476,59 +546,103 @@ function renderText(view, wire, options, collection, requiredFields = [], code =
 			facts(section.facts);
 			continue;
 		}
-		if (!collection && !selected(section.key)) continue;
+		const fieldRecord = section.kind === "records" && options.fields?.some((key) => section.columns.some((column) => column.key === key));
+		if (!sectionVisible(section)) continue;
 		const named = "title" in section && section.title ? section.title : void 0;
 		if (section.kind === "records") {
-			title(named ?? (section.page ? section.key : void 0), section.summary);
+			title(named ?? (section.page ? section.key : void 0), section.summary === view.summary ? void 0 : section.summary);
+			facts(section.metadata ?? []);
 			const declared = new Set(section.columns.map((column) => column.key));
 			const extra = section.key === collection ? [.../* @__PURE__ */ new Set([...options.fields ?? [], ...options.fields ? requiredFields : []])].filter((key) => !declared.has(key)).map((key) => ({
 				key,
 				label: key
 			})) : [];
 			const loose = new Set(extra.map((column) => column.key));
-			const columns = [...section.columns, ...extra].filter((column) => section.key !== collection || selected(column.key, column.required));
-			if (options.format === "table") {
-				const labels = columns.map((column) => column.label ?? column.key);
-				const rows = section.rows.map((row, i) => columns.map((column) => absent(row[column.key], column.default) ? "" : value(row[column.key], `data.${section.key}.${i}.${column.key}`, loose.has(column.key))));
-				const widths = labels.map((label, i) => Math.max(label.length, ...rows.map((row) => row[i]?.length ?? 0)));
-				lines.push(...[labels, ...rows].map((row) => row.map((text, i) => text.padEnd(widths[i] ?? text.length)).join("  ").trimEnd()));
-			} else for (const [i, row] of section.rows.entries()) lines.push(`  ${columns.map((column) => cell(column.label, column.key, row[column.key], `data.${section.key}.${i}.${column.key}`, column.positional, column.default, loose.has(column.key))).filter((text) => text !== null).join(" · ")}`);
-			if (!section.rows.length && !named && !section.page) lines.push("No records.");
-			pageLine(section.page);
+			const columns = [...section.columns, ...extra].filter((column) => !fieldRecord && section.key !== collection || selected(column.key, column.required));
+			const cells = section.rows.map((row, i) => columns.map((column) => absent(row[column.key], column.default, column.required || column.showFalse || options.fields?.includes(column.key)) ? "" : row[column.key] === false ? "no" : value(row[column.key], `data.${section.key}.${i}.${column.key}`, loose.has(column.key))));
+			const labels = columns.map((column) => column.label ?? column.key);
+			const widths = labels.map((label, i) => Math.max(displayWidth(label), ...cells.map((row) => displayWidth(row[i] ?? ""))));
+			const tableFits = widths.reduce((sum, width) => sum + width, 0) + Math.max(0, columns.length - 1) * 2 <= outputWidth() && cells.every((row) => row.every((text) => !text.includes("\n") && !text.includes("	")));
+			if (options.format === "table" && tableFits && section.rows.length) lines.push(...[labels, ...cells].map((row) => row.map((text, i) => padColumns(text, widths[i])).join("  ").trimEnd()));
+			else for (const [i, row] of section.rows.entries()) {
+				const primary = [];
+				const details = [];
+				for (const column of columns) {
+					const text = cell(column.label, column.key, row[column.key], `data.${section.key}.${i}.${column.key}`, column.positional, column.default, loose.has(column.key), column.required || column.showFalse || options.fields?.includes(column.key));
+					if (text === null) continue;
+					trackLink(row[column.key]);
+					if (column.detail || text.includes("\n") || primary.length && displayWidth(primary.join(" · ") + " · " + text) > outputWidth() - 2) details.push(text);
+					else primary.push(text);
+				}
+				if (primary.length) append(primary.join(" · "), 2);
+				for (const detail of details) append(detail, primary.length ? 4 : 2, primary.length ? 6 : 4);
+			}
+			section.rows.forEach((row, index) => {
+				const printed = new Set(columns.filter((column) => !absent(row[column.key], column.default, column.required || column.showFalse || options.fields?.includes(column.key))).map((column) => column.key));
+				if (printed.size) cover(section.effects?.(row, index), printed);
+			});
+			pageLine(section.page, section.key, section.metadata);
 		} else if (section.kind === "messages") {
-			title(named, section.summary);
+			title(named, section.summary === view.summary ? void 0 : section.summary);
+			facts(section.metadata ?? []);
 			for (const [g, group] of section.groups.entries()) {
-				lines.push(`  ${metadata(group.facts, `data.${section.key}.${g}`)}`);
+				lines.push(`  ${metadata(group.facts.filter((item) => !item.detail), `data.${section.key}.${g}`)}`);
+				for (const item of group.facts.filter((item) => item.detail)) {
+					const text = cell(item.label, item.binding.key, item.binding.value, `data.${section.key}.${g}`, item.positional);
+					if (text) append(text, 4, 6);
+				}
 				for (const [m, message] of group.messages.entries()) {
 					lines.push(`    ${metadata(message.facts, `data.${section.key}.${g}.messages.${m}`)}`);
-					lines.push(...message.text.split("\n").map((line) => `      ${line.replaceAll(/\p{Cc}/gu, (char) => char === "	" ? char : "")}`));
+					lines.push(...message.text.split("\n").map((line) => `      ${cleanText(line)}`));
 				}
 			}
-			if (!section.groups.length && !named && !section.page) lines.push("No messages.");
-			pageLine(section.page);
+			pageLine(section.page, section.key, section.metadata);
 		} else if (section.kind === "diagnostics") {
 			const limit = options.detail ? section.items.length : section.preview ?? 3;
-			for (const item of section.items.slice(0, limit)) lines.push(`  ${item.location ? `${clean(item.location)}  ` : ""}${clean(item.code)}: ${value(item.message, `data.${section.key}`)}`);
+			for (const item of section.items.slice(0, limit)) lines.push(`  ${item.location ? `${clean(item.location)}  ` : ""}${item.severity === "error" ? "Error " : ""}${clean(item.code)}: ${value(item.message, `data.${section.key}`)}`);
 			if (limit < section.items.length) omissions.push({
 				path: `data.${section.key}`,
 				reason: "preview",
 				count: section.items.length - limit
 			});
 		} else {
-			title(named && `${named}:`, section.summary);
-			lines.push(...section.text.trimEnd().split("\n").map((line) => `  ${line.replaceAll(/\p{Cc}/gu, (char) => char === "	" || char === "\n" ? char : "")}`));
+			title(named, section.summary === view.summary ? void 0 : section.summary);
+			lines.push(...section.text.trimEnd().split("\n").map((line) => `  ${cleanText(line)}`));
 		}
 	}
-	if (wire.page) pageLine(wire.page);
-	if (code || (wire.effects ?? []).some((effect) => effect.state !== "confirmed")) lines.push(...effectLines(wire.effects ?? []));
-	for (const warning of wire.warnings ?? []) lines.push(`Warning: ${clean(warning.message)}`);
+	if (wire.page) pageLine(wire.page, collection ?? "root", view.facts);
+	const effectGroups = /* @__PURE__ */ new Map();
+	(wire.effects ?? []).forEach((effect, index) => {
+		if (effect.state === "none" || covered.has(effectIdentity(effect, index)) || !code && effect.state === "confirmed") return;
+		const name = effect.state === "unknown" ? "Unconfirmed" : effect.state === "failed" ? "Failed operations" : effect.state === "not_attempted" ? "Not attempted" : code === 130 || code === 143 ? "Completed before interruption" : code === 1 || code === 5 ? "Completed before failure" : "Completed operations";
+		effectGroups.set(name, [...effectGroups.get(name) ?? [], {
+			effect,
+			index
+		}]);
+	});
+	for (const [name, items] of effectGroups) {
+		title(name, void 0);
+		for (const { effect, index } of items) {
+			append(`${clean(effect.operation)} ${clean(effect.target)}`, 2);
+			if (effect.details !== void 0) {
+				const detail = effect.details;
+				append(detail?.message ? `${detail.code ? `${clean(detail.code)}: ` : ""}${detail.message}` : flatten(effect.details), 4, 6);
+			}
+			covered.add(effectIdentity(effect, index));
+		}
+	}
+	for (const warning of wire.warnings ?? []) append(`${warning.severity === "error" ? "Error" : "Warning"}: ${warning.message}`);
 	const given = view.actions ?? wire.next ?? [];
 	const actions = [...given, ...errorActions.filter((action) => !given.some((other) => actionText(other) === actionText(action)))];
 	for (const omission of omissions) if (omission.count !== void 0) lines.push(`${omission.count} more ${lastSegment(omission.path)}`);
-	for (const action of actions) if (action.kind === "url") lines.push(`${clean(action.label ?? "Link")}: ${action.url}`);
+	else if (omission.reason !== "fields") lines.push(`Preview: ${lastSegment(omission.path)}`);
+	for (const action of actions) if (action.kind === "url" && !links.has(action.url)) {
+		lines.push(`${clean(action.label ?? "Link")}: ${clean(action.url)}`);
+		links.add(action.url);
+	}
 	return `${lines.join("\n")}\n`;
 }
-function renderFailure(wire, options, code = 1) {
+function renderFailure(wire, options, code = 1, covered = /* @__PURE__ */ new Set()) {
 	return renderText({
 		heading: commandName(wire.command),
 		status: "",
@@ -537,7 +651,7 @@ function renderFailure(wire, options, code = 1) {
 	}, wire, {
 		...options,
 		fields: void 0
-	}, void 0, [], code);
+	}, void 0, [], code, covered);
 }
 // src/core/cli/output/bootstrap/index.ts
 function resolveSelection(argv) {

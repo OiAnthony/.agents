@@ -159,10 +159,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "skillFolderHash": "5bfd574e6bc344bde0bb7d30bcbf3e0590a877e3",
+      "skillFolderHash": "9973a53f67eac935471cb81711a0307740a691a4",
       "installedAt": "2026-10-28T12:11:34.745Z",
-      "updatedAt": "2026-11-30T00:57:10.069Z",
-      "commit": "89dd7ea1627fa5a68fc528212293fa9e46ee8972"
+      "updatedAt": "2026-12-01T01:04:51.230Z",
+      "commit": "e133001fee028d577d3640aecc107f4d6805cf34"
     },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
@@ -196,12 +196,12 @@
       "source": "Innei/artideck",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/artideck.git",
-      "commit": "842f085e742872b46fda689f06f96361af2708d6",
+      "commit": "1c646e095e71cabff967a7612c3d5d0695bd1a7d",
       "skillPath": "skills/artifacts/SKILL.md",
-      "skillFolderHash": "c01016edffd8e5d79d313e050cc3a9df39783c01",
+      "skillFolderHash": "76ca2e7764cf8e6f1934484892d6115b2bf0f59a",
       "pluginName": "ryugi-artifacts",
       "installedAt": "2026-11-29T17:13:28.297Z",
-      "updatedAt": "2026-11-29T17:13:28.297Z"
+      "updatedAt": "2026-12-01T01:04:51.534Z"
     },
     "architect": {
       "source": "backnotprop/pstack",
@@ -797,11 +797,11 @@
       "source": "morluto/rea",
       "sourceType": "github",
       "sourceUrl": "https://github.com/morluto/rea.git",
-      "commit": "8306fba96094653ebd617b58d455d79154979e6a",
+      "commit": "87dcb534ba4f684c98a93333a4388e849a66025e",
       "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
-      "skillFolderHash": "617c6a5b920bdf040b6cf00d38a87c50235a9632",
+      "skillFolderHash": "53584be056c1730268962b334eea29c1039c4afd",
       "installedAt": "2026-11-30T02:59:38.654Z",
-      "updatedAt": "2026-11-30T02:59:38.654Z"
+      "updatedAt": "2026-12-01T01:04:52.857Z"
     }
   },
   "dismissed": {
