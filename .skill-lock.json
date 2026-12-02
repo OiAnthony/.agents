@@ -81,10 +81,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
       "skillPath": "archify/SKILL.md",
-      "skillFolderHash": "e91df37318f9adec8b39150a2738beb4cd22bad5",
+      "skillFolderHash": "17e3b5bf3bbccad96e2baf9c71791b02e8ca1734",
       "installedAt": "2026-08-03T08:52:58.286Z",
-      "updatedAt": "2026-11-26T01:41:27.968Z",
-      "commit": "d6b0f71f25a3337ed2fcd09c973cacf67be7baba"
+      "updatedAt": "2026-12-02T01:06:25.218Z",
+      "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b"
     },
     "find-evermind-skills": {
       "source": "OiAnthony/find-evermind-skills",
@@ -159,10 +159,10 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "skillFolderHash": "9973a53f67eac935471cb81711a0307740a691a4",
+      "skillFolderHash": "21080d87ae5bf504d4f66a9a35765767bf305874",
       "installedAt": "2026-10-28T12:11:34.745Z",
-      "updatedAt": "2026-12-01T01:04:51.230Z",
-      "commit": "e133001fee028d577d3640aecc107f4d6805cf34"
+      "updatedAt": "2026-12-02T01:06:26.073Z",
+      "commit": "9aa25c2e400c39d5644d4d17d9323de450141de1"
     },
     "emil-design-eng": {
       "source": "emilkowalski/skills",
@@ -196,12 +196,12 @@
       "source": "Innei/artideck",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/artideck.git",
-      "commit": "1c646e095e71cabff967a7612c3d5d0695bd1a7d",
+      "commit": "bd4a91142f80d27b8f63d92b49d342a285d257e4",
       "skillPath": "skills/artifacts/SKILL.md",
-      "skillFolderHash": "76ca2e7764cf8e6f1934484892d6115b2bf0f59a",
+      "skillFolderHash": "34693fce48704d2b1c86925ab9177de0972aabc0",
       "pluginName": "ryugi-artifacts",
       "installedAt": "2026-11-29T17:13:28.297Z",
-      "updatedAt": "2026-12-01T01:04:51.534Z"
+      "updatedAt": "2026-12-02T01:06:26.421Z"
     },
     "architect": {
       "source": "backnotprop/pstack",
