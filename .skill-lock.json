@@ -20,14 +20,14 @@
   ],
   "skills": {
     "agent-desktop": {
-      "commit": "e3d65c25fd9a5271b6cbc0c98b7761a4815377c0",
+      "commit": "3f4e8f8b438afd12dc7b64bc4786cb16983a3265",
       "installedAt": "2026-11-10T13:49:56.757Z",
-      "skillFolderHash": "b509439767dfc7cb042a658b69bb21147bc3cfcc",
+      "skillFolderHash": "1f58ce5372c5925332db5e933d26bf18fc8ef46c",
       "skillPath": "skills/agent-desktop/SKILL.md",
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-11-28T01:02:53.146Z"
+      "updatedAt": "2026-12-03T00:56:59.088Z"
     },
     "apifox-cli": {
       "installedAt": "2026-10-20T06:33:56.350Z",
@@ -61,15 +61,15 @@
       "updatedAt": "2026-12-02T07:31:59.925Z"
     },
     "artifacts": {
-      "commit": "bd4a91142f80d27b8f63d92b49d342a285d257e4",
+      "commit": "44a399ef715b09d4a7d89c8509e2fb224988a083",
       "installedAt": "2026-11-29T17:13:28.297Z",
       "pluginName": "ryugi-artifacts",
-      "skillFolderHash": "34693fce48704d2b1c86925ab9177de0972aabc0",
+      "skillFolderHash": "26b9806348d5e4f8885c97591e485105e5d8a5b7",
       "skillPath": "skills/artifacts/SKILL.md",
       "source": "Innei/artideck",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/artideck.git",
-      "updatedAt": "2026-12-02T01:06:26.421Z"
+      "updatedAt": "2026-12-03T00:56:59.354Z"
     },
     "changelog-generator": {
       "installedAt": "2026-04-02T06:25:04.887Z",
@@ -167,14 +167,14 @@
       "updatedAt": "2026-10-12T03:53:11.359Z"
     },
     "impeccable": {
-      "commit": "9aa25c2e400c39d5644d4d17d9323de450141de1",
+      "commit": "1f09754570b3c56441a3a6af2dfb7b8e7fbe7d56",
       "installedAt": "2026-10-28T12:11:34.745Z",
-      "skillFolderHash": "21080d87ae5bf504d4f66a9a35765767bf305874",
+      "skillFolderHash": "19e0d5c8a00c4e57398a3f731660ebe0435cb385",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
       "source": "pbakaus/impeccable",
       "sourceType": "github",
       "sourceUrl": "https://github.com/pbakaus/impeccable.git",
-      "updatedAt": "2026-12-02T01:06:26.073Z"
+      "updatedAt": "2026-12-03T00:56:59.872Z"
     },
     "kami": {
       "commit": "ad1de198c4721902d4601a839b7c85b72fa0e15e",

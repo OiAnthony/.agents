@@ -13,12 +13,7 @@ description: >
 
 ## Critical: headless only by default
 
-Every operation runs headless, which is the default. Add `--headed` only when the
-user explicitly asked for a visible, foreground, or physical operation.
-Some operations exist only in headed mode and return `POLICY_DENIED` headless.
-Then stop and tell the user which operation needs headed mode. Never add
-`--headed` on your own; never switch to headed mode to recover from a headless failure,
-even if an error suggestion proposes it.
+Every operation runs headless, which is the default. Add `--headed` only when the user explicitly asked for a visible, foreground, or physical operation. Some operations exist only in headed mode and return `POLICY_DENIED` headless. Then stop and tell the user which operation needs headed mode. Never add `--headed` on your own; never switch to headed mode to recover from a headless failure, even if an error suggestion proposes it.
 
 `close-app --force` discards unsaved work. Use it only when the user accepts losing unsaved work.
 A recovery suggestion or a fresh-launch requirement does not supply that consent.
@@ -86,15 +81,16 @@ Request `--cdp` only for the step that needs it. `close-app` ends the exposure. 
   for example `agent-desktop batch '[{"command":"click","args":{"ref_id":"@s8f3k2p9:e5"}},{"command":"wait","args":{"text":"<text>","app":"<app>","timeout":3000}}]'`.
   Entry args mirror the CLI arguments, with `ref_id` for the ref; an unknown field fails with `INVALID_ARGS` naming the accepted ones. `batch` runs sequential steps in one process, but outer `ok: true`
   and exit 0 can include failures. Read each entry's `ok`, even with `--stop-on-error`,
-  which stops later steps after a failure.
+  which stops later steps after a failure. A batch `launch` takes its `--arg` values in the entry's `args` array, as in `{"command":"launch","args":{"app":"<app>","args":["<value>"]}}`.
 - Lifecycle verification: put an action immediately before its event `wait` in the same
   batch so the baseline is captured before the action; a later event wait can miss an
   already-completed transition. A surface a click opens late is a state: `wait --surface <kind> --app <app>`.
+- Several windows or copies of one app make `wait --text|--surface|--menu`, `list-surfaces` and `close-app` return `AMBIGUOUS_TARGET`; repeat with `--window-id <id>` from `list-windows`. `get` and `is` take `--timeout-ms`.
 - Targeting: use `find` when the role or name is known; explore a large window with
   a skeleton snapshot and a `--root` drill.
-- Tables: a table node reports `row_count` and `column_count`; a skeleton keeps it as one
-  node, so drill it with `--root`. `set-value` on a cell that lists `SetValue` writes the
-  cell; read it again to verify. The platform skill says how cells are addressed.
+- Tables: a table node reports `row_count` and `column_count` when the platform reports them (macOS: when the app answers `AXRowCount`); a skeleton keeps it as one node, so drill it with `--root`. `set-value` on a cell that lists `SetValue` writes the cell; read it again to verify. The platform skill says how cells are addressed. A cell ref records the cell's text, so it returns `STALE_REF` once that text changes, your own write included, and after rows move; find the cell again.
+- MCP: `agent-desktop mcp` serves every command as an MCP tool over stdio, named `desktop_<command>`. Global flags given to `mcp`, such as `--session`, apply to every call; do not start `mcp --headed` unless the user asked for headed mode.
+- Focus: `focus-window` returns `POLICY_DENIED` headless on every platform, before anything is sent. Use `--headed focus-window` only when the user asks for a visible focus change.
 - Parallel tasks: create a session per task with `session start` and pass `--session`
   or `AGENT_DESKTOP_SESSION` to every command. Each agent uses refs from its own snapshots.
 - Concurrency: read-only observations of independent targets can run in parallel;
