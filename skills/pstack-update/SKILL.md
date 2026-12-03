@@ -34,4 +34,6 @@ Manually pull updates from `https://github.com/backnotprop/pstack.git` into `~/.
    - Apply approved fast-forwards and merged files into `~/.agents/skills/<name>`.
    - Update `upstream-state.json` with the new `commit` (`$UPSTREAM_HEAD`) for every synced skill.
    - Verify `~/.agents/.skill-lock.json` still contains zero `backnotprop/pstack` entries.
-6. **Report.** Print `git -C ~/.agents status -sb` and `git -C ~/.agents diff --stat`, and let the user decide when to commit in `~/.agents`.
+6. **Commit & report.**
+   - If any skills were synced, stage only the synced skill paths and `skills/pstack-update/upstream-state.json`, then commit in `~/.agents` using Conventional Commits (e.g. `chore(skills): sync pstack skills @ <short_sha>`). Never stage unrelated changes and never push.
+   - Print `git -C ~/.agents log -1 --stat` and `git -C ~/.agents status -sb`.
