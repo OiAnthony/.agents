@@ -258,9 +258,9 @@
       "skillFolderHash": "df6c6f089da420504ec48a98910cf586baaede3b"
     },
     "statechart": {
-      "commit": "3d02484fd5f14d624160d7b07cefbffd5e667550",
+      "commit": "0bd986baf1396abce4fdfbf9b9fad072c9ef1c5c",
       "skillPath": "skills/statechart/SKILL.md",
-      "skillFolderHash": "f02f95cb9793ef41802e30fa74c1b8c6f0192639"
+      "skillFolderHash": "e5eb6baff30a90dd48da786ad3005a7f74fe9b86"
     },
     "swarm": {
       "commit": "942df8d2113ac7fb8197b0a648956b9e4165943a",
