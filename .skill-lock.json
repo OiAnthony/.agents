@@ -20,14 +20,14 @@
   ],
   "skills": {
     "agent-desktop": {
-      "commit": "3f4e8f8b438afd12dc7b64bc4786cb16983a3265",
+      "commit": "0b7c36d675736146d9f620a4a005cc8a434acb39",
       "installedAt": "2026-11-10T13:49:56.757Z",
-      "skillFolderHash": "1f58ce5372c5925332db5e933d26bf18fc8ef46c",
+      "skillFolderHash": "ce703da2cd7b4a83054ee631d26528ae8bb8a29b",
       "skillPath": "skills/agent-desktop/SKILL.md",
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-12-03T00:56:59.088Z"
+      "updatedAt": "2026-12-03T02:10:19.139Z"
     },
     "apifox-cli": {
       "installedAt": "2026-10-20T06:33:56.350Z",
@@ -106,6 +106,16 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/skills.git",
       "updatedAt": "2026-07-13T03:18:25.989Z"
+    },
+    "fix-layout-shift": {
+      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "installedAt": "2026-12-02T17:59:17.969Z",
+      "skillFolderHash": "baab44b7bdb40f6d551fc18e08ccaf787809a932",
+      "skillPath": "skills/fix-layout-shift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/emilkowalski/skills.git",
+      "updatedAt": "2026-12-03T02:10:41.994Z"
     },
     "frontend-design": {
       "installedAt": "2026-10-09T07:29:58.261Z",
