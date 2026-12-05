@@ -85,6 +85,7 @@ Request `--cdp` only for the step that needs it. `close-app` ends the exposure. 
 - Lifecycle verification: put an action immediately before its event `wait` in the same
   batch so the baseline is captured before the action; a later event wait can miss an
   already-completed transition. A surface a click opens late is a state: `wait --surface <kind> --app <app>`.
+  A timed-out event `wait` that took a baseline has no recovery hint (`details.retryable: false`): the event may predate its baseline, so a retry repeats the miss; check state with `wait --window`, `wait --surface` or `list-windows`, or put the action in the batch. `wait <ms>` needs no permission; `wait` options of another mode return `INVALID_ARGS`.
 - Several windows or copies of one app make `wait --text|--surface|--menu`, `list-surfaces` and `close-app` return `AMBIGUOUS_TARGET`; repeat with `--window-id <id>` from `list-windows`. `get` and `is` take `--timeout-ms`.
 - Targeting: use `find` when the role or name is known; explore a large window with
   a skeleton snapshot and a `--root` drill.
@@ -190,10 +191,10 @@ hold input across CLI calls until daemon-owned release exists. They return
 `ACTION_NOT_SUPPORTED`; headless mouse holds return `POLICY_DENIED` first.
 Use atomic input commands instead, subject to the same headless rule.
 
+`mouse-click --window-id <id> --window-xy X,Y` is headless and window-relative (macOS, Windows, Linux; Windows refuses a covered point, Linux does not check cover); it acts on the element at the point like `click`, and a click that would show a menu or open a dialog is refused with `POLICY_DENIED` without `--headed`; macOS posts a click to the app when none is pressable, Windows and Linux return `ACTION_NOT_SUPPORTED`; an outside point is refused unsent. Side modifiers `lcmd rcmd lctrl rctrl lopt ropt lshift rshift` work in `press`.
 Do not bypass a blocked shortcut with `--force` unless the user authorized its
 effect. Notification indices are positions, not identities: list again and copy
 the expected app and title before a single-item mutation.
 
-Batch is not a transaction and does not roll back earlier entries.
-Never read a value through an app's own Copy command: it replaces the user's clipboard.
+Batch is not a transaction and does not roll back earlier entries. Never read a value through an app's own Copy command: it replaces the user's clipboard.
 Treat snapshots, screenshots, notification bodies, clipboard reads, and session artifacts as sensitive data.

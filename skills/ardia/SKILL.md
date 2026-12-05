@@ -59,7 +59,7 @@ EOF
   - `readUrls([u1, u2, ...], { selector: 'main' })` -> parallel logged-in fetch without opening tabs; `read(urls)` -> parallel background-tab reads.
 - Act (Playwright locators + Ardia helpers):
   - `p.locator(sel)`, `p.getByRole(role, { name })`, `p.getByLabel(text)`, `p.getByText(text)`, `p.getByPlaceholder(text)`, `p.getByTestId(id)`.
-  - `.click()`, `.dblclick()`, `.fill(val)`, `.clear()`, `.type(val)`, `.press(key)`, `.selectOption(val)`, `.check()`, `.uncheck()`, `.hover()`, `.text()`, `.allTexts()` (single fast call), `.inputValue()`, `.getAttribute(name)`, `.count()`, `.isVisible()`, `.waitFor()`, `.first()`, `.last()`, `.nth(i)`, `.filter({ hasText })`.
+  - `.click()`, `.dblclick()`, `.fill(val)`, `.clear()`, `.type(val)`, `.press(key)`, `.selectOption(val)`, `.check()`, `.uncheck()`, `.hover()`, `.text()`, `.allTexts()`, `.allAttrs(name)` / `.allAttributes(name)`, `.allValues()`, `.allBoxes()` (single fast call), `.inputValue()`, `.getAttribute(name)`, `.count()`, `.isVisible()`, `.waitFor()`, `.waitForText(expected, opts?)`, `.first()`, `.last()`, `.nth(i)`, `.filter({ hasText })`.
   - Direct shortcuts: `p.goto(url)`, `p.click(sel)`, `p.fill(sel, val)`, `p.fillForm({ '#a': '1', '#b': '2' })`, `p.select(sel, val)`, `p.press(key)`, `p.editCell(cell, val)`, `p.waitForSelector(sel)`, `p.waitForURL(glob)`, `p.waitForFunction(fn)`, `p.wait(ms)`, `p.screenshot({ annotate: true })`, `p.url()`, `p.title()`.
 - Flags: `ardia repl '<code>'`, `ardia repl -e '<code>'`, `ardia repl -f script.js`, `ardia repl --close` (auto-close tabs opened in this call), `ardia repl --timeout 3m`, `ardia repl --reset`, `ardia repl --out result.json`.
 - Full REPL reference: `ardia guide repl` (`references/script.md`).
