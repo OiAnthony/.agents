@@ -1,3 +1,11 @@
+## 2026-12-06
+
+- **agent-desktop**：补充版本核对、窗口控制和剪贴板操作指引。
+- **archify**：更新技能升级检查地址。
+- **ardia**：补充轻量浏览、WebP 截图和页面快照折叠等操作说明。
+- **artifacts**：改进产物标注信息处理，补充文档自动检查指引。
+- **reverse-engineer-anything**：补充 .NET 资源、Protobuf 描述符、UniFFI 和 ESP8266 分析指引。
+
 ## 2026-12-05
 
 - **agent-desktop**：补充窗口内坐标点击和事件等待超时后的排查指引。

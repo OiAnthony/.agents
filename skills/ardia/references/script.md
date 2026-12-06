@@ -64,8 +64,8 @@ console.log(s2.text);
 
 - Returns `{ tree, diff, text }` (`text` is `diff` when shorter than the full tree, otherwise `tree`; printing or returning the object emits only `text`).
 - Pass `{ diff: false }` to always return the full tree.
-- Options: `interactive` (`-i`), `compact` (`-c`), `depth` (`-d`), `selector` (`-s`), `urls` (`-u`), `all` (`--all`), `cached` (`--cached`, reuses a recent snapshot when DOM, styles, scroll, viewport, focus, and form values are unchanged).
-- `page.screenshot({ format?, quality?, scale?, marks?, region?, inline? })` supports compact JPEG (`format: "jpeg", quality: 75`) and inline display.
+- Options: `interactive` (`-i`), `compact` (`-c`), `depth` (`-d`), `selector` (`-s`), `urls` (`-u`), `all` (`--all`), `cached` (`--cached`, reuses a recent snapshot when DOM, styles, scroll, viewport, focus, and form values are unchanged), `fold` (`--fold`, compacts repeated sibling subtrees into one-line rows while keeping all refs).
+- `page.screenshot({ format?, quality?, scale?, marks?, region?, inline? })` supports compact JPEG and WebP (`format: "webp", quality: 75`) and inline display.
 - `annotatedScreenshot(p?, opts?)` takes an annotated screenshot with numbered ref overlays and returns `{ path, ... }`.
 - `display(shot)` attaches a screenshot result inline when supported (transferred directly in memory over MCP).
 
@@ -98,7 +98,7 @@ Prefer these over manual DOM scraping when they fit:
 - `p.paginateAll({ extract, next, maxPages?, dedupeBy?, waitMs?, changeTimeoutMs?, waitForSelector? })`: extracts and deduplicates structured rows across multiple pages in one turn, stopping when `next` disappears, disables, or rows stop changing.
 - `p.fetch(url, { method?, headers?, body? })`: runs `fetch()` inside the page with browser cookies and parses `.json` automatically.
 - `readUrls(urls, { selector?, concurrency?, maxChars? })`: fetches multiple same-site URLs in parallel using the tab's cookies without opening tabs.
-- `read(urls | { links, selector, limit, http })`: reads multiple pages in parallel background tabs.
+- `read(urls | { links, selector, limit, http, auto })`: reads multiple pages in parallel background tabs (`auto: true` tries HTTP first and falls back on SPA shells).
 
 ## Page Methods & DOM Evaluation
 

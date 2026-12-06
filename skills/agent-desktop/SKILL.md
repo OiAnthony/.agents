@@ -29,7 +29,7 @@ If setup blocks the task, read `agent-desktop skills get platform`:
 - Windows needs an interactive desktop session and sufficient integrity for the target.
 - Linux needs the target's desktop session and a reachable AT-SPI accessibility bus.
 
-Use `agent-desktop <command> --help` for syntax when you need it.
+Use `agent-desktop <command> --help` for syntax, and `agent-desktop version` to match the binary to the skill.
 Permission requests run in a bounded isolated helper. Ask the user before opening
 permission prompts or a visible setup guide.
 
@@ -91,8 +91,8 @@ Request `--cdp` only for the step that needs it. `close-app` ends the exposure. 
   a skeleton snapshot and a `--root` drill.
 - Tables: a table node reports `row_count` and `column_count` when the platform reports them (macOS: when the app answers `AXRowCount`); a skeleton keeps it as one node, so drill it with `--root`. `set-value` on a cell that lists `SetValue` writes the cell; read it again to verify. The platform skill says how cells are addressed. A cell ref records the cell's text, so it returns `STALE_REF` once that text changes, your own write included, and after rows move; find the cell again.
 - MCP: `agent-desktop mcp` serves every command as an MCP tool over stdio, named `desktop_<command>`. Global flags given to `mcp`, such as `--session`, apply to every call, and a session that `desktop_session_start` creates is the one later calls use until `desktop_session_end`; do not start `mcp --headed` unless the user asked for headed mode.
-- Focus: `focus-window` returns `POLICY_DENIED` headless on every platform, before anything is sent. Use `--headed focus-window` only when the user asks for a visible focus change.
-- Parallel tasks: create a session per task with `session start` and pass `--session`
+- Window and scroll control: `focus-window` returns `POLICY_DENIED` headless on every platform, before anything is sent; `minimize`, `maximize`, `restore`, `resize-window`, `move-window`, `scroll` and `scroll-to` follow the platform skill's headless refusals. Use `--headed focus-window` only when the user asks for a visible focus change.
+- Parallel tasks: create a session per task with `session start` (the `session` command) and pass `--session`
   or `AGENT_DESKTOP_SESSION` to every command. Each agent uses refs from its own snapshots.
 - Concurrency: read-only observations of independent targets can run in parallel;
   actions take turns under the interaction lease. The caller must serialize multi-step
@@ -101,7 +101,7 @@ Request `--cdp` only for the step that needs it. `close-app` ends the exposure. 
   and Linux X11, not Wayland. It is presentation only, sends no input, and needs no `--headed`.
 - Several cursors: add `--multi-agent` when starting a cursor session and pass a distinct
   `--agent-id` per agent on its commands; this does not change session or ref ownership.
-- Review afterwards: sessions trace by default; inspect the session with `trace show`
+- Review afterwards: sessions trace by default; inspect the session with `trace` (`trace show`)
   or make a self-contained viewer with `trace export`.
 - Launch takes `--arg <value>` (repeatable; `--arg=-x` for a leading `-`), `--env KEY=VALUE` (no repeated key) and `--cwd <dir>`.
   `wait --window <title>` needs part of the title; with none, put `wait --event window-opened --app "<app>"` after the opener in one batch.
@@ -189,9 +189,9 @@ is unsafe or missing, read live state first and never repeat an action blindly; 
 Held input fails closed: `key-down`, `key-up`, `mouse-down`, and `mouse-up` cannot
 hold input across CLI calls until daemon-owned release exists. They return
 `ACTION_NOT_SUPPORTED`; headless mouse holds return `POLICY_DENIED` first.
-Use atomic input commands instead, subject to the same headless rule.
+Use atomic commands instead (`hover`, `mouse-move`, `mouse-wheel`, `drag` and `triple-click` are headed input); `list-displays` reports displays, `open-system-surface` opens a shell surface, and `clipboard-get`, `clipboard-set` and `clipboard-clear` read or write the clipboard; the same headless rule applies.
 
-`mouse-click --window-id <id> --window-xy X,Y` is headless and window-relative (macOS, Windows, Linux; Windows refuses a covered point, Linux does not check cover); it acts on the element at the point like `click`, and a click that would show a menu or open a dialog is refused with `POLICY_DENIED` without `--headed`; macOS posts a click to the app when none is pressable, Windows and Linux return `ACTION_NOT_SUPPORTED`; an outside point is refused unsent. Side modifiers `lcmd rcmd lctrl rctrl lopt ropt lshift rshift` work in `press`.
+`mouse-click` with `--window-id <id> --window-xy X,Y` is headless and window-relative (macOS, Windows, Linux; Windows refuses a covered point, Linux does not check cover); it acts on the element at the point like `click`, and a click that would show a menu or open a dialog is refused with `POLICY_DENIED` without `--headed`; macOS posts a click to the app when none is pressable, Windows and Linux return `ACTION_NOT_SUPPORTED`; an outside point is refused unsent. Side modifiers `lcmd rcmd lctrl rctrl lopt ropt lshift rshift` work in `press`.
 Do not bypass a blocked shortcut with `--force` unless the user authorized its
 effect. Notification indices are positions, not identities: list again and copy
 the expected app and title before a single-item mutation.

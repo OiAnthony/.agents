@@ -20,14 +20,14 @@
   ],
   "skills": {
     "agent-desktop": {
-      "commit": "ad94639aca14f56b36f1c13504354463aa9387c8",
+      "commit": "0cb38a8aa9f52837420cd891da51698d7fea81e4",
       "installedAt": "2026-11-10T13:49:56.757Z",
-      "skillFolderHash": "190444d1dc2df7dbdb25c1329997248adb22399b",
+      "skillFolderHash": "9e34fdde92f7e4e72f8a202b5f559aacf4bbdddc",
       "skillPath": "skills/agent-desktop/SKILL.md",
       "source": "vercel-labs/agent-desktop",
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-desktop.git",
-      "updatedAt": "2026-12-05T01:01:38.159Z"
+      "updatedAt": "2026-12-06T00:59:24.102Z"
     },
     "apifox-cli": {
       "installedAt": "2026-10-20T06:33:56.350Z",
@@ -40,36 +40,36 @@
       "wellKnownDigest": "sha256:a3518a5ea5dc111285babd17623615b3b18bb5fc73bc91ff369d35424114e56b"
     },
     "archify": {
-      "commit": "3dccf81688933b5a019b2487c806ccf2c54e840b",
+      "commit": "a6bc02e150bc12c9394433d16fb063d03a046769",
       "installedAt": "2026-08-03T08:52:58.286Z",
-      "skillFolderHash": "17e3b5bf3bbccad96e2baf9c71791b02e8ca1734",
+      "skillFolderHash": "48419617bce9205af70cd726a120f682407cab5d",
       "skillPath": "archify/SKILL.md",
       "source": "tt-a1i/archify",
       "sourceType": "github",
       "sourceUrl": "https://github.com/tt-a1i/archify.git",
-      "updatedAt": "2026-12-02T01:06:25.218Z"
+      "updatedAt": "2026-12-06T00:59:32.322Z"
     },
     "ardia": {
-      "commit": "c972ef70edded28960c3d60e35f1839def30727a",
+      "commit": "ce9cb3be1c4760953afa10945f6596546bc78f37",
       "installedAt": "2026-12-02T07:31:59.925Z",
       "ref": "main",
-      "skillFolderHash": "7588f359752da441838ef93041cb49bcef237cb3",
+      "skillFolderHash": "e7a45400eccea56537028cada323f7f78028bfcf",
       "skillPath": "plugins/cli/ts/assets/skill/SKILL.md",
       "source": "ardia-browser/plugins",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ardia-browser/plugins.git",
-      "updatedAt": "2026-12-05T01:01:38.308Z"
+      "updatedAt": "2026-12-06T00:59:32.546Z"
     },
     "artifacts": {
-      "commit": "2a0aa6f87061eb476b862b87b161cce5f9863302",
+      "commit": "e2387aedc89e9d72d99d94729b06b9bf341a3524",
       "installedAt": "2026-11-29T17:13:28.297Z",
       "pluginName": "ryugi-artifacts",
-      "skillFolderHash": "9d025d8427147fe539dee5b8da07aa9ca1cc9fa5",
+      "skillFolderHash": "4926d0267ba7796cb53ff6a9f96300270666f459",
       "skillPath": "skills/artifacts/SKILL.md",
       "source": "Innei/artideck",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/artideck.git",
-      "updatedAt": "2026-12-05T01:01:38.698Z"
+      "updatedAt": "2026-12-06T00:59:32.985Z"
     },
     "changelog-generator": {
       "installedAt": "2026-04-02T06:25:04.887Z",
@@ -206,14 +206,14 @@
       "updatedAt": "2026-11-10T02:38:55.192Z"
     },
     "reverse-engineer-anything": {
-      "commit": "03bc8fff38c407d4975c3b6499035a18aac1de85",
+      "commit": "2b5019ba034494691a5c42f422b23480db17eeaa",
       "installedAt": "2026-11-30T02:59:38.654Z",
-      "skillFolderHash": "e654ddf0479bc390d8f6830c541219eca3e6d835",
+      "skillFolderHash": "31e50b8577c26aabf6ec7325b2e5b18280ad72bf",
       "skillPath": ".agents/skills/reverse-engineer-anything/SKILL.md",
       "source": "morluto/rea",
       "sourceType": "github",
       "sourceUrl": "https://github.com/morluto/rea.git",
-      "updatedAt": "2026-12-05T01:01:41.972Z"
+      "updatedAt": "2026-12-06T00:59:33.925Z"
     },
     "show-me": {
       "installedAt": "2026-09-04T01:49:29.736Z",

@@ -57,9 +57,10 @@ Read the result: project, artifact, native source path, content state, actual
 CLI/server versions and link state. When content is missing,
 the same response contains the complete, coherent writing description for that
 type. Use its full block set and constraints. Edit the native file directly
-with your filesystem tools. For documents, edit `doc.xml`, then run the returned
-Check command through the launcher: Check records the calling agent and model
-for the merged edits. `properties.json` is server-owned; leave it to the server.
+with your filesystem tools. For documents, edit `doc.xml`. In Claude Code the
+plugin's hooks check documents after each edit and when your turn ends, and record
+the calling agent and model; errors come back to you as hook feedback. Elsewhere,
+or for the full report, run the returned Check command through the launcher. `properties.json` is server-owned; leave it to the server.
 The CLI package owns formats and examples. No separate format file is a gate.
 
 Existing content omits the manual. Retrieve the same complete writing description
@@ -85,7 +86,7 @@ through the launcher and verify the reported versions before editing.
 Your human partner and the server write these files too: browser edits,
 autosave, normalization. How much to read before an edit is your call. Patch only intended content, preserve human edits
 and stable IDs. Comments and `.state/` are server-owned. Then run
-`check --artifact <type>/<id>`. Fix issues; pending browser evidence or
+`check --artifact <type>/<id>` unless hooks already checked it. Fix issues; pending browser evidence or
 merging is incomplete, not a successful check. Module warnings: run `modules`;
 missing vocabulary returns its complete writing description, and `modules
 --help` retrieves it too. Preserve unrelated project settings and module IDs.

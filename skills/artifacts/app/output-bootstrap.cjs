@@ -38,6 +38,711 @@ const ARTIFACT_TYPES = [
 	"report",
 	"storyboard"
 ];
+const CROP_PATH = /^marks\/[\w-]{1,100}-\d{1,2}\.jpg$/;
+const MAX_NODE_NAME = 80;
+const MAX_ID$1 = 100;
+const MAX_PATH$1 = 2e3;
+const MAX_MEASURE_LINES = 4;
+const DOM_RELATIONS = [
+	"gap",
+	"inside",
+	"overlap",
+	"parent",
+	"size"
+];
+const PIXEL_RELATIONS = ["size", "cross"];
+const SIDES = [
+	"bottom",
+	"left",
+	"right",
+	"top"
+];
+const isRaw = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
+const isName$1 = (value, max = MAX_ID$1) => typeof value === "string" && value.length > 0 && value.length <= max;
+const isFiniteNumber$1 = (value) => typeof value === "number" && Number.isFinite(value);
+function readNodeName(value) {
+	if (value === void 0) return {};
+	return isName$1(value, MAX_NODE_NAME) ? { name: value } : null;
+}
+function readNode(value) {
+	if (!isRaw(value) || !isName$1(value.board) || !isName$1(value.path, MAX_PATH$1)) return null;
+	const name = readNodeName(value.name);
+	return name && {
+		board: value.board,
+		path: value.path,
+		...name
+	};
+}
+function readText(value) {
+	if (value === void 0) return {};
+	return isName$1(value, 200) ? { text: value } : null;
+}
+function readBoard(value) {
+	if (value === void 0) return {};
+	return isName$1(value) ? { board: value } : null;
+}
+const NEAR_SIDES = [
+	"inside",
+	"above",
+	"below",
+	"left",
+	"right"
+];
+function readNear(value) {
+	if (!isRaw(value)) return null;
+	const near = {};
+	for (const side of NEAR_SIDES) {
+		if (value[side] === void 0) continue;
+		const node = readNode(value[side]);
+		if (!node) return null;
+		near[side] = node;
+	}
+	return near;
+}
+function readBox(value) {
+	const { x, y, w, h } = value;
+	if (!isFiniteNumber$1(x) || !isFiniteNumber$1(y) || !isFiniteNumber$1(w) || !isFiniteNumber$1(h)) return null;
+	if (w <= 0 || h <= 0) return null;
+	const text = readText(value.text);
+	const board = readBoard(value.board);
+	if (!text || !board) return null;
+	const mark = {
+		kind: "box",
+		...text,
+		...board,
+		x,
+		y,
+		w,
+		h
+	};
+	if (value.nodes !== void 0) {
+		if (!Array.isArray(value.nodes) || value.nodes.length === 0 || value.nodes.length > 20) return null;
+		const nodes = value.nodes.map(readNode);
+		if (nodes.some((node) => !node)) return null;
+		mark.nodes = nodes;
+	}
+	if (value.near !== void 0) {
+		const near = readNear(value.near);
+		if (!near) return null;
+		mark.near = near;
+	}
+	if (isFiniteNumber$1(value.t) && value.t >= 0) mark.t = value.t;
+	if (typeof value.crop === "string" && CROP_PATH.test(value.crop)) mark.crop = value.crop;
+	return mark;
+}
+function readEnd(value) {
+	if (!isRaw(value) || !isFiniteNumber$1(value.x) || !isFiniteNumber$1(value.y)) return null;
+	const board = readBoard(value.board);
+	if (!board) return null;
+	const end = {
+		...board,
+		x: value.x,
+		y: value.y
+	};
+	if (value.box !== void 0) {
+		if (!Number.isInteger(value.box) || value.box < 0 || value.node !== void 0) return null;
+		end.box = value.box;
+	}
+	if (value.node !== void 0) {
+		if (!isRaw(value.node) || !isName$1(value.node.path, MAX_PATH$1)) return null;
+		const name = readNodeName(value.node.name);
+		if (!name) return null;
+		end.node = {
+			path: value.node.path,
+			...name
+		};
+	}
+	return end;
+}
+function readArrow(value) {
+	const text = readText(value.text);
+	const from = readEnd(value.from);
+	const to = readEnd(value.to);
+	return text && from && to ? {
+		kind: "arrow",
+		...text,
+		from,
+		to
+	} : null;
+}
+function readPoint(value) {
+	return isRaw(value) && isFiniteNumber$1(value.x) && isFiniteNumber$1(value.y) ? {
+		x: value.x,
+		y: value.y
+	} : null;
+}
+function readLine(value) {
+	if (!isRaw(value)) return null;
+	const from = readPoint(value.from);
+	const to = readPoint(value.to);
+	if (!from || !to || from.x !== to.x && from.y !== to.y) return null;
+	if (!isFiniteNumber$1(value.px) || value.px < 0) return null;
+	const line = {
+		from,
+		to,
+		px: value.px
+	};
+	if (value.side === void 0) return line;
+	return SIDES.includes(value.side) ? {
+		...line,
+		side: value.side
+	} : null;
+}
+function readRef(value) {
+	if (!isRaw(value) || !isName$1(value.path, MAX_PATH$1)) return null;
+	const name = readNodeName(value.name);
+	return name && {
+		path: value.path,
+		...name
+	};
+}
+function readMeasure(value) {
+	const { source, relation } = value;
+	if (!(source === "dom" ? DOM_RELATIONS : source === "pixel" ? PIXEL_RELATIONS : null)?.includes(relation) || !isName$1(value.board)) return null;
+	if (!Array.isArray(value.lines) || value.lines.length < 1 || value.lines.length > MAX_MEASURE_LINES) return null;
+	const lines = value.lines.map(readLine);
+	if (lines.some((line) => !line)) return null;
+	const text = readText(value.text);
+	if (!text) return null;
+	const mark = {
+		kind: "measure",
+		board: value.board,
+		source,
+		relation,
+		lines,
+		...text
+	};
+	if (value.size !== void 0) {
+		const size = isRaw(value.size) ? value.size : {};
+		if (!isFiniteNumber$1(size.w) || !isFiniteNumber$1(size.h) || size.w < 0 || size.h < 0) return null;
+		mark.size = {
+			w: size.w,
+			h: size.h
+		};
+	} else if (relation === "size") return null;
+	for (const end of ["from", "to"]) {
+		if (value[end] === void 0) continue;
+		const ref = source === "dom" ? readRef(value[end]) : null;
+		if (!ref) return null;
+		mark[end] = ref;
+	}
+	if (value.tolerance !== void 0) {
+		const { tolerance } = value;
+		if (source !== "pixel" || !Number.isInteger(tolerance)) return null;
+		if (tolerance < 0 || tolerance > 64) return null;
+		mark.tolerance = tolerance;
+	}
+	return mark;
+}
+function readMarks(value) {
+	if (!Array.isArray(value) || value.length === 0 || value.length > 12) return null;
+	const marks = [];
+	for (const item of value) {
+		if (!isRaw(item)) return null;
+		const mark = item.kind === "box" ? readBox(item) : item.kind === "arrow" ? readArrow(item) : null;
+		if (!mark) return null;
+		marks.push(mark);
+	}
+	const pointsAtBox = (end) => end.box === void 0 || marks[end.box]?.kind === "box";
+	return marks.every((mark) => mark.kind !== "arrow" || pointsAtBox(mark.from) && pointsAtBox(mark.to)) ? marks : null;
+}
+function readMeasures(value) {
+	if (!Array.isArray(value) || value.length === 0 || value.length > 12) return null;
+	const measures = value.map((item) => isRaw(item) && item.kind === "measure" ? readMeasure(item) : null);
+	return measures.every((measure) => measure) ? measures : null;
+}
+// ../shared/src/ask.ts
+const ASK_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
+// ../shared/src/asks.ts
+const MAX_TEXT = 2e4;
+const isNullableText = (value) => value === null || typeof value === "string" && value.length <= MAX_TEXT;
+function readAskFields(value) {
+	const fields = {};
+	if (value.ask !== void 0) {
+		if (typeof value.ask !== "string" || !ASK_ID.test(value.ask)) return null;
+		fields.ask = value.ask;
+	}
+	if (value.choice !== void 0) {
+		if (!isNullableText(value.choice)) return null;
+		fields.choice = value.choice;
+	}
+	if (value.answer !== void 0) {
+		if (!isNullableText(value.answer)) return null;
+		fields.answer = value.answer;
+	}
+	if (value.note !== void 0) {
+		if (value.note !== true) return null;
+		fields.note = true;
+	}
+	if (value.submit !== void 0) {
+		if (typeof value.submit !== "boolean") return null;
+		fields.submit = value.submit;
+	}
+	if (value.asks !== void 0) {
+		if (!Array.isArray(value.asks) || !value.asks.every((id) => typeof id === "string")) return null;
+		fields.asks = value.asks;
+	}
+	if (value.remote !== void 0) {
+		if (value.remote !== true) return null;
+		fields.remote = true;
+	}
+	if (value.of !== void 0) {
+		if (typeof value.of !== "string") return null;
+		fields.of = value.of;
+	}
+	return fields;
+}
+const sameAskFields = (a, b) => JSON.stringify(readAskFields(a)) === JSON.stringify(readAskFields(b));
+// ../shared/src/comments.ts
+const DIAGRAM_ID_MAX = 200;
+const isDiagramId = (value) => typeof value === "string" && value.length > 0 && value.length <= DIAGRAM_ID_MAX;
+function readDiagramTarget(value) {
+	if (typeof value !== "object" || value === null) return null;
+	const target = value;
+	if (target.kind === "node") return isDiagramId(target.id) ? {
+		kind: "node",
+		id: target.id
+	} : null;
+	if (target.kind === "edge" && isDiagramId(target.from) && isDiagramId(target.to) && typeof target.index === "number" && Number.isSafeInteger(target.index) && target.index >= 0) return {
+		kind: "edge",
+		from: target.from,
+		to: target.to,
+		index: target.index
+	};
+	return null;
+}
+function sameDiagramTarget(a, b) {
+	if (!a || !b) return a === b;
+	if (a.kind === "node") return b.kind === "node" && a.id === b.id;
+	return b.kind === "edge" && a.from === b.from && a.to === b.to && a.index === b.index;
+}
+const anchorBlockIds = (anchor) => anchor.blockIds ?? [anchor.blockId];
+const isObject = (value) => typeof value === "object" && value !== null;
+const documentAnchors = {
+	read: (value) => {
+		if (!isObject(value) || typeof value.blockId !== "string" || !value.blockId) return null;
+		const { blockIds, textRanges } = value;
+		const diagram = value.diagram === void 0 ? void 0 : readDiagramTarget(value.diagram);
+		if (diagram === null || diagram && (blockIds !== void 0 || textRanges !== void 0)) return null;
+		if (blockIds !== void 0 && (!Array.isArray(blockIds) || !blockIds.length || blockIds[0] !== value.blockId || !blockIds.every((id) => typeof id === "string" && id.length > 0 && id.length <= 100) || new Set(blockIds).size !== blockIds.length)) return null;
+		const record = readAskFields(value);
+		if (!record) return null;
+		const ids = blockIds ?? [value.blockId];
+		if (textRanges !== void 0 && (!Array.isArray(textRanges) || textRanges.length !== ids.length || !textRanges.every((range, index) => isObject(range) && range.blockId === ids[index] && typeof range.quote === "string" && range.quote.length <= 2e4 && typeof range.start === "number" && Number.isSafeInteger(range.start) && range.start >= 0 && Number.isSafeInteger(range.start + range.quote.length)))) return null;
+		return {
+			blockId: value.blockId,
+			...blockIds ? { blockIds } : {},
+			...diagram ? { diagram } : {},
+			quote: typeof value.quote === "string" ? value.quote : "",
+			...textRanges ? { textRanges: textRanges.map(({ blockId, quote, start }) => ({
+				blockId,
+				quote,
+				start
+			})) } : {},
+			...record
+		};
+	},
+	same: (a, b) => sameAskFields(a, b) && a.quote === b.quote && sameDiagramTarget(a.diagram, b.diagram) && anchorBlockIds(a).length === anchorBlockIds(b).length && anchorBlockIds(a).every((id, index) => id === anchorBlockIds(b)[index]) && a.textRanges?.length === b.textRanges?.length && (a.textRanges ?? []).every((range, index) => {
+		const other = b.textRanges?.[index];
+		return range.blockId === other?.blockId && range.quote === other.quote && range.start === other.start;
+	}),
+	missing: "a new thread needs anchor.blockId; dropped it"
+};
+const isSavedMessage = (m) => !!m.id && (m.author === "human" || m.author === "agent") && typeof m.text === "string" && typeof m.at === "string";
+function savedComments(incoming, spec = documentAnchors) {
+	const threads = [];
+	for (const t of incoming.threads) {
+		const anchor = spec.read(t.anchor);
+		if (!t.id || !anchor || !t.statusAt || t.status !== "open" && t.status !== "resolved") continue;
+		const messages = (t.messages ?? []).filter(isSavedMessage);
+		const statusBy = t.statusBy === "human" || t.statusBy === "agent" ? { statusBy: t.statusBy } : {};
+		threads.push({
+			id: t.id,
+			anchor,
+			status: t.status,
+			statusAt: t.statusAt,
+			...statusBy,
+			...typeof t.statusName === "string" && { statusName: t.statusName },
+			messages
+		});
+	}
+	return {
+		version: 1,
+		threads
+	};
+}
+const stampOf = (m) => m.editedAt ?? m.at;
+function mergeMessage(base, incoming, origin, now, warnings) {
+	if (base.deleted) return base;
+	const incomingStamp = incoming.editedAt ?? incoming.at ?? base.at;
+	if (incomingStamp < stampOf(base)) return base;
+	const textChanged = incoming.text !== void 0 && incoming.text !== base.text;
+	const deleting = incoming.deleted === true;
+	if (!textChanged && !deleting) return base;
+	if (base.author === "human" && origin === "agent") {
+		warnings.push(`message ${base.id}: the agent cannot change a human message; kept the original`);
+		return base;
+	}
+	if (deleting) return {
+		...base,
+		text: "",
+		deleted: true,
+		editedAt: now
+	};
+	return {
+		...base,
+		text: incoming.text,
+		editedAt: incomingStamp === stampOf(base) ? now : incomingStamp
+	};
+}
+const personOf = (who) => ({
+	...who?.name ? { name: who.name } : {},
+	...who?.avatar ? { avatar: who.avatar } : {}
+});
+function mergeThread(base, incoming, origin, now, newId, warnings, name) {
+	const messages = [...base.messages];
+	for (const message of incoming.messages ?? []) {
+		const index = message.id ? messages.findIndex((m) => m.id === message.id) : -1;
+		if (index >= 0) {
+			messages[index] = mergeMessage(messages[index], message, origin, now, warnings);
+			continue;
+		}
+		const author = message.author ?? origin;
+		if (!message.id && messages.some((m) => m.author === author && m.text === message.text)) continue;
+		if (origin === "agent" && author === "human") {
+			warnings.push(`thread ${base.id}: the agent cannot write human messages; dropped one`);
+			continue;
+		}
+		if (typeof message.text !== "string" || message.text.length === 0) continue;
+		messages.push({
+			id: message.id ?? newId(),
+			author,
+			...personOf({ name }),
+			text: message.text,
+			at: message.at ?? now
+		});
+	}
+	messages.sort((a, b) => a.at < b.at ? -1 : a.at > b.at ? 1 : 0);
+	let { status, statusAt, statusBy, statusName } = base;
+	if (incoming.status && incoming.status !== base.status) {
+		const stamp = incoming.statusAt && incoming.statusAt !== base.statusAt ? incoming.statusAt : now;
+		if (stamp >= base.statusAt) {
+			status = incoming.status;
+			statusAt = stamp;
+			statusBy = origin;
+			statusName = name;
+		}
+	}
+	return {
+		...base,
+		status,
+		statusAt,
+		statusName,
+		...statusBy ? { statusBy } : {},
+		messages
+	};
+}
+function sameUnsavedThread(existing, incoming, spec) {
+	const anchor = spec.read(incoming.anchor);
+	return !!anchor && spec.same(existing.anchor, anchor) && existing.messages[0]?.text === incoming.messages?.[0]?.text;
+}
+function mergeComments(base, incoming, origin, now, newId, name, spec = documentAnchors) {
+	const warnings = [];
+	const threads = [...base.threads];
+	const byId = /* @__PURE__ */ new Map();
+	for (let i = 0; i < threads.length; i++) byId.set(threads[i].id, i);
+	for (const thread of incoming.threads) {
+		const index = thread.id ? byId.get(thread.id) ?? -1 : threads.findIndex((t) => sameUnsavedThread(t, thread, spec));
+		if (index >= 0) {
+			threads[index] = mergeThread(threads[index], thread, origin, now, newId, warnings, name);
+			continue;
+		}
+		const anchor = spec.read(thread.anchor);
+		if (!anchor) {
+			warnings.push(spec.missing);
+			continue;
+		}
+		const fresh = {
+			id: thread.id ?? newId(),
+			anchor,
+			status: "open",
+			statusAt: now,
+			statusBy: origin,
+			messages: []
+		};
+		byId.set(fresh.id, threads.length);
+		threads.push(mergeThread(fresh, {
+			...thread,
+			status: thread.status ?? "open"
+		}, origin, now, newId, warnings, name));
+	}
+	return {
+		file: {
+			version: 1,
+			threads
+		},
+		warnings
+	};
+}
+const updateThread = (file, threadId, update) => ({
+	...file,
+	threads: file.threads.map((thread) => thread.id === threadId ? update(thread) : thread)
+});
+const updateHumanMessage = (thread, messageId, update) => ({
+	...thread,
+	messages: thread.messages.map((m) => m.id === messageId && m.author === "human" && !m.deleted ? update(m) : m)
+});
+function openThread(anchor, author, text, now, newId, who) {
+	return {
+		id: newId(),
+		anchor,
+		status: "open",
+		statusAt: now,
+		statusBy: author,
+		messages: [{
+			id: newId(),
+			author,
+			...personOf(who),
+			text,
+			at: now
+		}]
+	};
+}
+const CLIENT_THREAD_ID = /^[\w-]{10,64}$/;
+const isClientThreadId = (value) => typeof value === "string" && CLIENT_THREAD_ID.test(value);
+function humanThread(threads, anchor, op, now, newId, who) {
+	if (op.threadId && threads.some((thread) => thread.id === op.threadId)) return null;
+	const thread = openThread(anchor, "human", op.text, now, newId, who);
+	return isClientThreadId(op.threadId) ? {
+		...thread,
+		id: op.threadId
+	} : thread;
+}
+const isDraftThread = (thread) => thread.messages.length > 0 && thread.messages.every((m) => m.draft);
+function sendDrafts(file, now) {
+	return {
+		...file,
+		threads: file.threads.map((thread) => {
+			if (!thread.messages.some((m) => m.draft)) return thread;
+			const held = isDraftThread(thread);
+			const messages = thread.messages.map((m) => {
+				if (!m.draft) return m;
+				const { draft: _draft, editedAt: _editedAt, ...sent } = m;
+				return {
+					...sent,
+					at: now
+				};
+			}).sort((a, b) => a.at.localeCompare(b.at));
+			return held && thread.statusBy === "human" ? {
+				...thread,
+				statusAt: now,
+				messages
+			} : {
+				...thread,
+				messages
+			};
+		})
+	};
+}
+function applyThreadOp(file, op, now, newId, who) {
+	switch (op.op) {
+		case "send": return sendDrafts(file, now);
+		case "reply": return updateThread(file, op.threadId, (t) => ({
+			...t,
+			messages: [...t.messages, {
+				id: newId(),
+				author: "human",
+				...personOf(who),
+				text: op.text,
+				at: now
+			}]
+		}));
+		case "edit": return updateThread(file, op.threadId, (t) => updateHumanMessage(t, op.messageId, (m) => ({
+			...m,
+			text: op.text,
+			editedAt: now
+		})));
+		case "delete": return updateThread(file, op.threadId, (t) => updateHumanMessage(t, op.messageId, (m) => ({
+			...m,
+			text: "",
+			deleted: true,
+			editedAt: now
+		})));
+		case "resolve":
+		case "reopen": return updateThread(file, op.threadId, (t) => ({
+			...t,
+			status: op.op === "resolve" ? "resolved" : "open",
+			statusAt: now,
+			statusBy: "human",
+			statusName: who?.name
+		}));
+	}
+}
+function applyAgentThreadOp(file, op, now, newId, name) {
+	if (!file.threads.some((t) => t.id === op.threadId)) throw new Error(`no thread ${op.threadId}`);
+	if (op.op === "resolve") return {
+		file: updateThread(file, op.threadId, (t) => ({
+			...t,
+			status: "resolved",
+			statusAt: now,
+			statusBy: "agent",
+			statusName: name
+		})),
+		threadId: op.threadId
+	};
+	const message = {
+		id: newId(),
+		author: "agent",
+		...personOf({ name }),
+		text: op.text,
+		at: now
+	};
+	return {
+		file: updateThread(file, op.threadId, (t) => ({
+			...t,
+			messages: [...t.messages, message]
+		})),
+		threadId: op.threadId,
+		messageId: message.id
+	};
+}
+function createAnchorCommentOps(spec, options) {
+	return {
+		empty: () => ({
+			version: 1,
+			threads: []
+		}),
+		saved: (incoming) => savedComments(incoming, spec),
+		merge: (base, incoming, origin, now, newId, name) => mergeComments(base, incoming, origin, now, newId, name, spec),
+		applyHuman: (file, op, now, newId, who) => {
+			if (op.op !== "create") return applyThreadOp(file, op, now, newId, who);
+			const anchor = options?.validateCreate ? spec.read(op.anchor) : op.anchor;
+			if (!anchor) return file;
+			const thread = humanThread(file.threads, anchor, op, now, newId, who);
+			return thread ? {
+				...file,
+				threads: [...file.threads, thread]
+			} : file;
+		},
+		applyAgent: (file, op, now, newId, name) => {
+			if (op.op !== "add") return applyAgentThreadOp(file, op, now, newId, name);
+			const thread = openThread(op.anchor, "agent", op.text, now, newId, { name });
+			return {
+				file: {
+					...file,
+					threads: [...file.threads, thread]
+				},
+				threadId: thread.id,
+				messageId: thread.messages[0].id
+			};
+		}
+	};
+}
+// ../shared/src/board-comments.ts
+const MAX_ID = 100;
+const MAX_PATH = 2e3;
+const MAX_NODES = 50;
+const isName = (value, max = MAX_ID) => typeof value === "string" && value.length > 0 && value.length <= max;
+const isFiniteNumber = (value) => typeof value === "number" && Number.isFinite(value);
+const isFraction = (value) => isFiniteNumber(value) && value >= 0 && value <= 1;
+function readNodes(value) {
+	if (!Array.isArray(value) || value.length === 0 || value.length > MAX_NODES) return null;
+	const nodes = [];
+	for (const node of value) {
+		if (!isObject(node) || !isName(node.board) || !isName(node.path, MAX_PATH)) return null;
+		const name = readNodeName(node.name);
+		if (!name) return null;
+		nodes.push({
+			board: node.board,
+			path: node.path,
+			...name
+		});
+	}
+	return nodes;
+}
+function readHashes(value) {
+	if (!isObject(value) || Array.isArray(value)) return null;
+	const entries = Object.entries(value);
+	if (entries.length > MAX_NODES || !entries.every(([board, hash]) => isName(board) && isName(hash))) return null;
+	return Object.fromEntries(entries);
+}
+const MAX_PICKS = 32;
+function readChoice(value) {
+	if (value === null || isName(value)) return value;
+	if (!Array.isArray(value) || value.length < 2 || value.length > MAX_PICKS) return void 0;
+	if (!value.every((pick) => isName(pick)) || new Set(value).size !== value.length) return void 0;
+	return [...value];
+}
+function readBoardAnchor(value) {
+	if (!isObject(value) || !isName(value.page) || !isFiniteNumber(value.x) || !isFiniteNumber(value.y)) return null;
+	const anchor = {
+		page: value.page,
+		x: value.x,
+		y: value.y
+	};
+	if (value.board !== void 0) {
+		if (!isName(value.board)) return null;
+		anchor.board = value.board;
+	}
+	if (value.group !== void 0) {
+		if (!isName(value.group)) return null;
+		anchor.group = value.group;
+	}
+	if (value.verdict !== void 0) {
+		if (!anchor.group || value.verdict !== "pass" && value.verdict !== "reject") return null;
+		anchor.verdict = value.verdict;
+	}
+	if (value.choice !== void 0) {
+		const choice = readChoice(value.choice);
+		if (!anchor.group || choice === void 0) return null;
+		anchor.choice = choice;
+	}
+	if (value.round !== void 0) {
+		if (!isName(value.round)) return null;
+		anchor.round = value.round;
+	}
+	if (value.submit !== void 0) {
+		if (!anchor.round || typeof value.submit !== "boolean") return null;
+		anchor.submit = value.submit;
+	}
+	if (value.nodes !== void 0) {
+		const nodes = readNodes(value.nodes);
+		if (!nodes) return null;
+		anchor.nodes = nodes;
+	}
+	if (value.offset !== void 0) {
+		const offset = value.offset;
+		if (!anchor.nodes || !isObject(offset) || !isFraction(offset.x) || !isFraction(offset.y)) return null;
+		anchor.offset = {
+			x: offset.x,
+			y: offset.y
+		};
+	}
+	if (value.marks !== void 0) {
+		const marks = readMarks(value.marks);
+		if (!marks) return null;
+		anchor.marks = marks;
+	}
+	if (value.measures !== void 0) {
+		const measures = readMeasures(value.measures);
+		if (!measures || (anchor.marks?.length ?? 0) + measures.length > 12) return null;
+		anchor.measures = measures;
+	}
+	if (value.hashes !== void 0) {
+		const hashes = readHashes(value.hashes);
+		if (!hashes) return null;
+		anchor.hashes = hashes;
+	}
+	return anchor;
+}
+const boardOps = createAnchorCommentOps({
+	read: readBoardAnchor,
+	same: (a, b) => a.page === b.page && a.board === b.board && a.group === b.group && a.verdict === b.verdict && JSON.stringify(a.choice) === JSON.stringify(b.choice) && a.round === b.round && a.submit === b.submit && a.x === b.x && a.y === b.y,
+	missing: "a new thread needs a board anchor (page, x, y); dropped it"
+});
+boardOps.empty;
+boardOps.saved;
+boardOps.merge;
 // src/core/server/cloud/credentials.ts
 function credentialsFile(env, platform, home) {
 	if (platform === "win32" && env.APPDATA) return node_path.default.join(env.APPDATA, "ryugi", "credentials.json");
@@ -678,6 +1383,7 @@ function resolveSelection(argv) {
 		"base": { "type": "string" },
 		"input": { "type": "string" },
 		"page": { "type": "string" },
+		"timeout": { "type": "string" },
 		"visibility": { "type": "string" },
 		"type": { "type": "string" },
 		"project": { "type": "boolean" },
@@ -808,6 +1514,7 @@ function resolveSelection(argv) {
 		"base": { "type": "string" },
 		"input": { "type": "string" },
 		"page": { "type": "string" },
+		"timeout": { "type": "string" },
 		"visibility": { "type": "string" },
 		"type": { "type": "string" },
 		"project": { "type": "boolean" },
@@ -945,6 +1652,7 @@ function reportFailure(argv, error, selection) {
 			"base": { "type": "string" },
 			"input": { "type": "string" },
 			"page": { "type": "string" },
+			"timeout": { "type": "string" },
 			"visibility": { "type": "string" },
 			"type": { "type": "string" },
 			"project": { "type": "boolean" },
