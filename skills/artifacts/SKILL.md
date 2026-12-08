@@ -73,9 +73,9 @@ node app/adeck.cjs start --project-dir /path/to/project --artifact document/retr
 Use your task's type and ID. Use `<command> --help` or
 `comment <action> --help` for inputs.
 `get --project-dir <path>` discovers local artifacts without a server;
-`get --artifact <type>/<id> --detail` reads complete native source; a
-document prints as markdown with its heading outline, and `--source` prints
-its LiteXML.
+`get --artifact <type>/<id> --detail` reads complete native source, except a
+document: without `--detail` it prints its heading outline with each section's
+size, `--detail` prints it as markdown, and `--source` prints its LiteXML.
 
 If a missing-content result lacks writing information, run `update --check`
 and rerun start through the same launcher. If the latest available CLI still
@@ -84,7 +84,12 @@ server have mismatched versions, only comment until they match; update, restart
 through the launcher and verify the reported versions before editing.
 
 Your human partner and the server write these files too: browser edits,
-autosave, normalization. How much to read before an edit is your call. Patch only intended content, preserve human edits
+autosave, normalization. After each of your writes the server gives new blocks
+an `id` and re-indents `doc.xml` (table cells go on their own lines, their text
+wrapped in `<p>`), so text you wrote earlier may no longer match: take an anchor
+from the current file, or from text inside one block. How much to read before
+an edit is your call.
+Patch only intended content, preserve human edits
 and stable IDs. Comments and `.state/` are server-owned. Then run
 `check --artifact <type>/<id>` unless hooks already checked it. Fix issues; pending browser evidence or
 merging is incomplete, not a successful check. Module warnings: run `modules`;

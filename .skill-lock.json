@@ -50,26 +50,26 @@
       "updatedAt": "2026-12-06T00:59:32.322Z"
     },
     "ardia": {
-      "commit": "ce9cb3be1c4760953afa10945f6596546bc78f37",
+      "commit": "0b61a5eec9a115fb48eb3764bddf76cb0855cfd5",
       "installedAt": "2026-12-02T07:31:59.925Z",
       "ref": "main",
-      "skillFolderHash": "e7a45400eccea56537028cada323f7f78028bfcf",
+      "skillFolderHash": "51bcdbb0e6ac88392a46ac839619017546a367b0",
       "skillPath": "plugins/cli/ts/assets/skill/SKILL.md",
       "source": "ardia-browser/plugins",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ardia-browser/plugins.git",
-      "updatedAt": "2026-12-06T00:59:32.546Z"
+      "updatedAt": "2026-12-08T01:05:31.543Z"
     },
     "artifacts": {
-      "commit": "e2387aedc89e9d72d99d94729b06b9bf341a3524",
+      "commit": "fcccf5f30f9920982238889b32f80584d1c52694",
       "installedAt": "2026-11-29T17:13:28.297Z",
       "pluginName": "ryugi-artifacts",
-      "skillFolderHash": "4926d0267ba7796cb53ff6a9f96300270666f459",
+      "skillFolderHash": "549f698263b5cc2750cddbc532c40b181c3b4c0e",
       "skillPath": "skills/artifacts/SKILL.md",
       "source": "Innei/artideck",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/artideck.git",
-      "updatedAt": "2026-12-06T00:59:32.985Z"
+      "updatedAt": "2026-12-08T01:05:31.945Z"
     },
     "changelog-generator": {
       "installedAt": "2026-04-02T06:25:04.887Z",

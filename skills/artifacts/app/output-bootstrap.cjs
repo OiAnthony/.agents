@@ -7,12 +7,14 @@ var __getOwnPropNames = Object.getOwnPropertyNames;
 var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __copyProps = (to, from, except, desc) => {
-	if (from && typeof from === "object" || typeof from === "function") for (var keys = __getOwnPropNames(from), i = 0, n = keys.length, key; i < n; i++) {
-		key = keys[i];
-		if (!__hasOwnProp.call(to, key) && key !== except) __defProp(to, key, {
-			get: ((k) => from[k]).bind(null, key),
-			enumerable: !(desc = __getOwnPropDesc(from, key)) || desc.enumerable
-		});
+	if (from && typeof from === "object" || typeof from === "function") {
+		for (let key of __getOwnPropNames(from)) if (!__hasOwnProp.call(to, key) && key !== except) {
+			desc = __getOwnPropDesc(from, key);
+			__defProp(to, key, {
+				get: desc && desc.get && !desc.configurable ? desc.get : () => from[key],
+				enumerable: !desc || desc.enumerable
+			});
+		}
 	}
 	return to;
 };
@@ -255,7 +257,9 @@ function readMeasures(value) {
 const ASK_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 // ../shared/src/asks.ts
 const MAX_TEXT = 2e4;
+const MAX_PICKS$1 = 100;
 const isNullableText = (value) => value === null || typeof value === "string" && value.length <= MAX_TEXT;
+const isPickList = (value) => Array.isArray(value) && value.length >= 2 && value.length <= MAX_PICKS$1 && value.every((pick) => typeof pick === "string" && pick.length > 0 && pick.length <= MAX_TEXT) && new Set(value).size === value.length;
 function readAskFields(value) {
 	const fields = {};
 	if (value.ask !== void 0) {
@@ -263,8 +267,8 @@ function readAskFields(value) {
 		fields.ask = value.ask;
 	}
 	if (value.choice !== void 0) {
-		if (!isNullableText(value.choice)) return null;
-		fields.choice = value.choice;
+		if (!isNullableText(value.choice) && !isPickList(value.choice)) return null;
+		fields.choice = Array.isArray(value.choice) ? [...value.choice] : value.choice;
 	}
 	if (value.answer !== void 0) {
 		if (!isNullableText(value.answer)) return null;
@@ -294,6 +298,7 @@ function readAskFields(value) {
 }
 const sameAskFields = (a, b) => JSON.stringify(readAskFields(a)) === JSON.stringify(readAskFields(b));
 // ../shared/src/comments.ts
+const withImages = (images) => images?.length ? { images: [...images] } : {};
 const DIAGRAM_ID_MAX = 200;
 const isDiagramId = (value) => typeof value === "string" && value.length > 0 && value.length <= DIAGRAM_ID_MAX;
 function readDiagramTarget(value) {
@@ -383,12 +388,15 @@ function mergeMessage(base, incoming, origin, now, warnings) {
 		warnings.push(`message ${base.id}: the agent cannot change a human message; kept the original`);
 		return base;
 	}
-	if (deleting) return {
-		...base,
-		text: "",
-		deleted: true,
-		editedAt: now
-	};
+	if (deleting) {
+		const { images: _images, ...rest } = base;
+		return {
+			...rest,
+			text: "",
+			deleted: true,
+			editedAt: now
+		};
+	}
 	return {
 		...base,
 		text: incoming.text,
@@ -492,7 +500,7 @@ const updateHumanMessage = (thread, messageId, update) => ({
 	...thread,
 	messages: thread.messages.map((m) => m.id === messageId && m.author === "human" && !m.deleted ? update(m) : m)
 });
-function openThread(anchor, author, text, now, newId, who) {
+function openThread(anchor, author, text, now, newId, who, images) {
 	return {
 		id: newId(),
 		anchor,
@@ -504,6 +512,7 @@ function openThread(anchor, author, text, now, newId, who) {
 			author,
 			...personOf(who),
 			text,
+			...withImages(images),
 			at: now
 		}]
 	};
@@ -512,7 +521,7 @@ const CLIENT_THREAD_ID = /^[\w-]{10,64}$/;
 const isClientThreadId = (value) => typeof value === "string" && CLIENT_THREAD_ID.test(value);
 function humanThread(threads, anchor, op, now, newId, who) {
 	if (op.threadId && threads.some((thread) => thread.id === op.threadId)) return null;
-	const thread = openThread(anchor, "human", op.text, now, newId, who);
+	const thread = openThread(anchor, "human", op.text, now, newId, who, op.images);
 	return isClientThreadId(op.threadId) ? {
 		...thread,
 		id: op.threadId
@@ -554,6 +563,7 @@ function applyThreadOp(file, op, now, newId, who) {
 				author: "human",
 				...personOf(who),
 				text: op.text,
+				...withImages(op.images),
 				at: now
 			}]
 		}));
@@ -562,7 +572,7 @@ function applyThreadOp(file, op, now, newId, who) {
 			text: op.text,
 			editedAt: now
 		})));
-		case "delete": return updateThread(file, op.threadId, (t) => updateHumanMessage(t, op.messageId, (m) => ({
+		case "delete": return updateThread(file, op.threadId, (t) => updateHumanMessage(t, op.messageId, ({ images: _images, ...m }) => ({
 			...m,
 			text: "",
 			deleted: true,
@@ -595,6 +605,7 @@ function applyAgentThreadOp(file, op, now, newId, name) {
 		author: "agent",
 		...personOf({ name }),
 		text: op.text,
+		...withImages(op.images),
 		at: now
 	};
 	return {
@@ -626,7 +637,7 @@ function createAnchorCommentOps(spec, options) {
 		},
 		applyAgent: (file, op, now, newId, name) => {
 			if (op.op !== "add") return applyAgentThreadOp(file, op, now, newId, name);
-			const thread = openThread(op.anchor, "agent", op.text, now, newId, { name });
+			const thread = openThread(op.anchor, "agent", op.text, now, newId, { name }, op.images);
 			return {
 				file: {
 					...file,
@@ -1137,6 +1148,11 @@ function pageText(page) {
 	return `${page.returned ? `${offset + 1}–${offset + page.returned}` : "none"}${of}${cursor}`;
 }
 const quote = (value) => /^[\w./:@=+-]+$/.test(value) ? value : `'${value.replaceAll("'", "'\\''")}'`;
+const typed = (argv) => argv[0] === process.execPath && argv[1] === process.argv[1] ? [
+	"npx",
+	"artideck",
+	...argv.slice(2)
+] : argv;
 function actionText(action) {
 	return action.kind === "command" ? action.argv.map(quote).join(" ") : action.url;
 }
@@ -1341,6 +1357,9 @@ function renderText(view, wire, options, collection, requiredFields = [], code =
 	const actions = [...given, ...errorActions.filter((action) => !given.some((other) => actionText(other) === actionText(action)))];
 	for (const omission of omissions) if (omission.count !== void 0) lines.push(`${omission.count} more ${lastSegment(omission.path)}`);
 	else if (omission.reason !== "fields") lines.push(`Preview: ${lastSegment(omission.path)}`);
+	if (wire.error) {
+		for (const action of actions) if (action.kind === "command") lines.push(`${clean(action.label ?? "Next")}: ${typed(action.argv).map(quote).join(" ")}`);
+	}
 	for (const action of actions) if (action.kind === "url" && !links.has(action.url)) {
 		lines.push(`${clean(action.label ?? "Link")}: ${clean(action.url)}`);
 		links.add(action.url);
@@ -1426,6 +1445,7 @@ function resolveSelection(argv) {
 		"agent": { "type": "string" },
 		"set": { "type": "string" },
 		"untagged": { "type": "boolean" },
+		"yes": { "type": "boolean" },
 		"track": { "type": "string" },
 		"post": { "type": "string" },
 		"size": { "type": "string" },
@@ -1454,6 +1474,7 @@ function resolveSelection(argv) {
 		"gap": { "type": "string" },
 		"choice-state": { "type": "string" },
 		"block": { "type": "string" },
+		"image": { "type": "string" },
 		"node": { "type": "string" },
 		"edge": { "type": "string" },
 		"element": { "type": "string" },
@@ -1485,7 +1506,6 @@ function resolveSelection(argv) {
 		"pm": { "type": "string" },
 		"mode": { "type": "string" },
 		"harness": { "type": "string" },
-		"yes": { "type": "boolean" },
 		"no-cli": { "type": "boolean" },
 		"bin-dir": { "type": "string" },
 		"binary": { "type": "string" },
@@ -1557,6 +1577,7 @@ function resolveSelection(argv) {
 		"agent": { "type": "string" },
 		"set": { "type": "string" },
 		"untagged": { "type": "boolean" },
+		"yes": { "type": "boolean" },
 		"track": { "type": "string" },
 		"post": { "type": "string" },
 		"size": { "type": "string" },
@@ -1585,6 +1606,7 @@ function resolveSelection(argv) {
 		"gap": { "type": "string" },
 		"choice-state": { "type": "string" },
 		"block": { "type": "string" },
+		"image": { "type": "string" },
 		"node": { "type": "string" },
 		"edge": { "type": "string" },
 		"element": { "type": "string" },
@@ -1616,7 +1638,6 @@ function resolveSelection(argv) {
 		"pm": { "type": "string" },
 		"mode": { "type": "string" },
 		"harness": { "type": "string" },
-		"yes": { "type": "boolean" },
 		"no-cli": { "type": "boolean" },
 		"bin-dir": { "type": "string" },
 		"binary": { "type": "string" },
@@ -1695,6 +1716,7 @@ function reportFailure(argv, error, selection) {
 			"agent": { "type": "string" },
 			"set": { "type": "string" },
 			"untagged": { "type": "boolean" },
+			"yes": { "type": "boolean" },
 			"track": { "type": "string" },
 			"post": { "type": "string" },
 			"size": { "type": "string" },
@@ -1723,6 +1745,7 @@ function reportFailure(argv, error, selection) {
 			"gap": { "type": "string" },
 			"choice-state": { "type": "string" },
 			"block": { "type": "string" },
+			"image": { "type": "string" },
 			"node": { "type": "string" },
 			"edge": { "type": "string" },
 			"element": { "type": "string" },
@@ -1754,7 +1777,6 @@ function reportFailure(argv, error, selection) {
 			"pm": { "type": "string" },
 			"mode": { "type": "string" },
 			"harness": { "type": "string" },
-			"yes": { "type": "boolean" },
 			"no-cli": { "type": "boolean" },
 			"bin-dir": { "type": "string" },
 			"binary": { "type": "string" },
