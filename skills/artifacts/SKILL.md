@@ -145,6 +145,10 @@ Publish only when requested. First publication for others: `publish --artifact
 omits visibility/profile flags to preserve access. Publishing follows references;
 private dependencies stay private. Making one public is for your human partner
 to decide. Keep actual URLs and inspect partial/unknown effects.
+Take a Cloud copy down only when requested: `publish --artifact <type>/<id>
+--unpublish` (also stops auto-publishing it), or `publish --delete <cloud-id>`
+with the id from `publish --list`. On a paid plan it goes to the Cloud
+library's trash for 30 days; on the free plan it is deleted for good.
 Signing in prints a code and an address: give both to your human partner, who
 confirms the code on any device signed in to Artideck Cloud, such as their phone;
 do not wait for it. Follow full upgrade links when human action is needed.

@@ -50,26 +50,26 @@
       "updatedAt": "2026-12-06T00:59:32.322Z"
     },
     "ardia": {
-      "commit": "0b61a5eec9a115fb48eb3764bddf76cb0855cfd5",
+      "commit": "3f47397ed1ebc63b4f72224358bd25eef3d620c3",
       "installedAt": "2026-12-02T07:31:59.925Z",
       "ref": "main",
-      "skillFolderHash": "51bcdbb0e6ac88392a46ac839619017546a367b0",
+      "skillFolderHash": "67811d36d25082a2fcfc25b99c4fb3f8eab22bf8",
       "skillPath": "plugins/cli/ts/assets/skill/SKILL.md",
       "source": "ardia-browser/plugins",
       "sourceType": "github",
       "sourceUrl": "https://github.com/ardia-browser/plugins.git",
-      "updatedAt": "2026-12-08T01:05:31.543Z"
+      "updatedAt": "2026-12-10T01:10:24.376Z"
     },
     "artifacts": {
-      "commit": "fcccf5f30f9920982238889b32f80584d1c52694",
+      "commit": "5ef27570db1eafbb6bf3acb28966eed718ca02ca",
       "installedAt": "2026-11-29T17:13:28.297Z",
       "pluginName": "ryugi-artifacts",
-      "skillFolderHash": "549f698263b5cc2750cddbc532c40b181c3b4c0e",
+      "skillFolderHash": "9c73405b0481916b18f25a4f545c61863929a4b0",
       "skillPath": "skills/artifacts/SKILL.md",
       "source": "Innei/artideck",
       "sourceType": "github",
       "sourceUrl": "https://github.com/Innei/artideck.git",
-      "updatedAt": "2026-12-08T01:05:31.945Z"
+      "updatedAt": "2026-12-10T01:10:24.859Z"
     },
     "changelog-generator": {
       "installedAt": "2026-04-02T06:25:04.887Z",
@@ -81,13 +81,14 @@
       "updatedAt": "2026-11-04T01:38:29.703Z"
     },
     "emil-design-eng": {
+      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
       "installedAt": "2026-10-28T12:11:57.463Z",
-      "skillFolderHash": "8086a08e5ebde316c4b9226764f1f2196e1869fa",
+      "skillFolderHash": "5b4eb093ac7ddb92d0151797c7f48dc324f9adcb",
       "skillPath": "skills/emil-design-eng/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
-      "updatedAt": "2026-11-14T01:02:23.309Z"
+      "updatedAt": "2026-12-10T01:10:24.890Z"
     },
     "find-evermind-skills": {
       "installedAt": "2026-08-05T02:16:35.298Z",
@@ -108,14 +109,14 @@
       "updatedAt": "2026-07-13T03:18:25.989Z"
     },
     "fix-layout-shift": {
-      "commit": "f2a50de0df80919bea4a498af1c7d2b38bce5ebf",
+      "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
       "installedAt": "2026-12-02T17:59:17.969Z",
-      "skillFolderHash": "baab44b7bdb40f6d551fc18e08ccaf787809a932",
+      "skillFolderHash": "c527a7dc0f9e23d3682f175a5fa969abf2fd762f",
       "skillPath": "skills/fix-layout-shift/SKILL.md",
       "source": "emilkowalski/skills",
       "sourceType": "github",
       "sourceUrl": "https://github.com/emilkowalski/skills.git",
-      "updatedAt": "2026-12-03T02:10:41.994Z"
+      "updatedAt": "2026-12-10T01:10:24.926Z"
     },
     "frontend-design": {
       "installedAt": "2026-10-09T07:29:58.261Z",

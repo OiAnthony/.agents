@@ -8,7 +8,7 @@ entry. Generated from that help and the command table by `bun src/skill-gen.ts -
 - **auth**: `ardia browse auth save <name> --url <https url> [--origin <url>]... --username <u> [--password-stdin]` · `[--username-selector s] [--password-selector s] [--submit-selector s]` · `ardia browse auth login <name> | list | show <name> | delete <name>`
 - **back**: `ardia browse back | forward`
 - **batch**: `ardia browse batch [--bail] [--parallel] [--out <file>] ["cmd args" | '["cmd","arg"]' ...]`
-- **cdp**: `ardia browse cdp <Domain.method> [--params <json>|-] [--param k=v]... [--param k:=json]... [--target browser|<tab>]` · `[--timeout 30s]`
+- **cdp**: `ardia browse cdp <Domain.method> [--params <json>|-] [--param k=v]... [--param k:=json]... [--target browser|<tab>]` · `[--cdp-session <sessionId>] [--timeout 30s]` · `ardia browse cdp events [--target browser|<tab>] [--cdp-session <sessionId>] [--match <pattern>] [--limit 100] [--since <seq>] [--clear]` · `ardia browse cdp wait <Domain.event|Domain.*> [--target browser|<tab>] [--cdp-session <sessionId>] [--since <seq>] [--timeout 10s]` · `ardia browse cdp session [--target browser|<tab>]` · `ardia browse cdp reset [--target browser|<tab>]`
 - **check**: `ardia browse check <sel> | uncheck <sel> [--humanize] [--no-changes]`
 - **click**: `ardia browse click <sel> [--position x,y] [--new-tab] [--button left|right|middle] [--touch] [--humanize] [--no-changes] [--no-text]`
 - **clipboard**: `ardia browse clipboard read | write <text> | copy | paste`
