@@ -1,0 +1,5 @@
+interface:
+  display_name: "Harness Health"
+  short_description: "Replace agent prose with code/lints/tests; prune via eval"
+policy:
+  allow_implicit_invocation: false
