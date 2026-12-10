@@ -80,6 +80,17 @@
       "sourceUrl": "https://github.com/composiohq/awesome-claude-skills.git",
       "updatedAt": "2026-11-04T01:38:29.703Z"
     },
+    "check": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.624Z",
+      "pluginName": "waza-check",
+      "skillFolderHash": "5094391cb094157a6a439cc8b64251b2b39e4018",
+      "skillPath": "skills/check/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.624Z"
+    },
     "emil-design-eng": {
       "commit": "5feb47473c2b4f0b160c7d82f5361e0669e6864f",
       "installedAt": "2026-10-28T12:11:57.463Z",
@@ -137,6 +148,17 @@
       "sourceUrl": "https://github.com/github/awesome-copilot.git",
       "updatedAt": "2026-11-08T01:02:46.536Z"
     },
+    "health": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.629Z",
+      "pluginName": "waza-health",
+      "skillFolderHash": "d211a8c9f01173f7f9364a13d65e4b778ae81151",
+      "skillPath": "skills/health/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.629Z"
+    },
     "herdr-core": {
       "installedAt": "2026-11-10T06:25:58.851Z",
       "skillFolderHash": "9691960a86a372aaa06eae674f93192b8e54cfad",
@@ -166,6 +188,17 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/blader/humanizer.git",
       "updatedAt": "2026-11-20T01:11:06.284Z"
+    },
+    "hunt": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.630Z",
+      "pluginName": "waza-hunt",
+      "skillFolderHash": "e9619d2e04839cb74045b7fe05dace86fc282561",
+      "skillPath": "skills/hunt/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.630Z"
     },
     "i-have-adhd": {
       "commit": "cac5dd3efd9edbc241056c5059e0d7cf6da89311",
@@ -207,6 +240,28 @@
       "sourceUrl": "https://github.com/OiAnthony/lark-suite.git",
       "updatedAt": "2026-11-10T02:38:55.192Z"
     },
+    "learn": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.631Z",
+      "pluginName": "waza-learn",
+      "skillFolderHash": "4ad48176fb83064744ea806dfe0edc84d6f9f92e",
+      "skillPath": "skills/learn/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.631Z"
+    },
+    "read": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.632Z",
+      "pluginName": "waza-read",
+      "skillFolderHash": "0aa1c67d1eaa777e917dcc52b80e95168b30ca66",
+      "skillPath": "skills/read/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.632Z"
+    },
     "reverse-engineer-anything": {
       "commit": "2b5019ba034494691a5c42f422b23480db17eeaa",
       "installedAt": "2026-11-30T02:59:38.654Z",
@@ -225,6 +280,28 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/humanlayer/skills.git",
       "updatedAt": "2026-10-03T01:40:25.351Z"
+    },
+    "think": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.633Z",
+      "pluginName": "waza-think",
+      "skillFolderHash": "e04eff9e17a0c0222a58185fb55afba5a6ea4f4a",
+      "skillPath": "skills/think/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.633Z"
+    },
+    "ui": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.634Z",
+      "pluginName": "waza-ui",
+      "skillFolderHash": "879dc75ad9719c8b1fc7c78d2f5c2d35d81a7bf2",
+      "skillPath": "skills/ui/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.634Z"
     },
     "vercel-composition-patterns": {
       "installedAt": "2026-01-29T03:18:31.600Z",
@@ -253,6 +330,17 @@
       "sourceType": "github",
       "sourceUrl": "https://github.com/vercel-labs/agent-skills.git",
       "updatedAt": "2026-11-21T01:06:16.969Z"
+    },
+    "write": {
+      "commit": "cf99ad7c39079bfe3f333f2e21a9b66de2b6400b",
+      "installedAt": "2026-12-07T17:01:39.634Z",
+      "pluginName": "waza-write",
+      "skillFolderHash": "d09be3037d8681c318dbdf09fc7e786e4a6378cc",
+      "skillPath": "skills/write/SKILL.md",
+      "source": "tw93/Waza",
+      "sourceType": "github",
+      "sourceUrl": "https://github.com/tw93/Waza.git",
+      "updatedAt": "2026-12-07T17:01:39.634Z"
     }
   },
   "version": 3
