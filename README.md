@@ -34,18 +34,21 @@ bunx @oipsanthony/dotagents@latest --scope global --clients all --yes --force
 ```text
 /setup-pstack     # 检测可用模型，按角色配置模型和推理预算（large / medium / small）
 /poteto-help      # 不确定走哪个 playbook 或 skill 时，直接问它拿推荐用法
-/pstack-update    # 同步上游 backnotprop/pstack 更新并保留本地定制
 ```
 
-**主入口：`/poteto-mode`**（[poteto-mode](skills/poteto-mode/SKILL.md)）
+**主入口：[anthony-mode](skills/anthony-mode/SKILL.md)**
 
-启动时写清**目标**和**可验证的验收条件**，`/poteto-mode` 会自动匹配对应 playbook（Feature、Bug fix、Perf issue、Refactoring、Babysit、Shipping、Autonomous run 等）并编排所需 skill：
+写清目标和验收条件。`/anthony-mode` 读取 [poteto-mode](skills/poteto-mode/SKILL.md)，按任务选择 playbook 和原则。涉及缓存设计、评审或压测时，按需读取模式内的[缓存评估流程](skills/anthony-mode/playbooks/cache-design.md)。默认在本地修改和验证，提交、推送和开 PR 按任务授权执行。
 
 ```text
-/poteto-mode 重构鉴权中间件，将 session 校验收口到边界层，跑通 auth 集成测试
-/poteto-mode babysit this pr        # 持续跟进 PR 直到 merge-ready
-/poteto-mode land the stack         # 按 Shipping playbook 合并并落地
+/anthony-mode 重构鉴权中间件，将 session 校验收口到边界层，跑通 auth 集成测试
+/anthony-mode 评估热点配置缓存，比较多实例下的命中率和数据库请求量
+/anthony-mode 跟进当前 PR，报告阻塞合并的检查
 ```
+
+直接调用 `/poteto-mode` 可使用上游流程。
+
+用 `npx skills update -g --source backnotprop/pstack` 更新已安装的 pstack 技能，或用 `npx skills update -g` 更新所有受管技能。用 `/automate-me 更新 anthony-mode` 调整个人规则和模式内的 playbook。
 
 **常用独立 Skill**（不需要完整 playbook 时直接点名调用）
 
