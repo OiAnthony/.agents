@@ -460,14 +460,19 @@ rules_context_unit_count() {
 }
 
 collect_skill_descriptions_raw() {
-  local f description helper
+  local helper f path description
+  local -a files
   helper=$(resolve_health_helper read_skill_description.py || true)
   [ -n "$helper" ] && [ -n "$PYTHON_BIN" ] || return 0
   while IFS= read -r f; do
     [ -n "$f" ] || continue
-    description=$("$PYTHON_BIN" -I "$helper" "$f" 2>/dev/null || true)
-    [ -n "$description" ] && printf '%s:description: %s\n' "$(health_path_label "$f")" "$description"
+    files+=("$f")
   done < <(list_direct_skill_files)
+  [ "${#files[@]}" -gt 0 ] || return 0
+  "$PYTHON_BIN" -I "$helper" "${files[@]}" 2>/dev/null | while IFS=$'\t' read -r path description; do
+    [ -n "$path" ] && [ -n "$description" ] || continue
+    printf '%s:description: %s\n' "$(health_path_label "$path")" "$description"
+  done
 }
 
 skill_description_inventory_status() {

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Print one bounded SKILL.md description, including YAML block scalars."""
+"""Print bounded SKILL.md descriptions, including YAML block scalars."""
 
 from __future__ import annotations
 
@@ -40,19 +40,29 @@ def parse_description(text: str) -> str:
     return ""
 
 
+def read_description(path: Path) -> str:
+    try:
+        if path.stat().st_size > MAX_BYTES:
+            return ""
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return ""
+    return parse_description(text)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("path", type=Path)
+    parser.add_argument("path", type=Path, nargs="+")
     args = parser.parse_args()
-    try:
-        if args.path.stat().st_size > MAX_BYTES:
-            return 2
-        text = args.path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return 2
-    description = parse_description(text)
-    if description:
-        print(description)
+    if len(args.path) == 1:
+        description = read_description(args.path[0])
+        if description:
+            print(description)
+        return 0
+    for path in args.path:
+        description = read_description(path)
+        if description:
+            print(f"{path}\t{description}")
     return 0
 
 
