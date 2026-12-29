@@ -30,6 +30,22 @@ cleanup_tmp() {
 }
 trap cleanup_tmp EXIT
 
+# All font downloads share one deadline. Without it, a stalled host or mirror
+# can spend up to 300s per retry across serial sources before the user sees a
+# failure. Per-source cap lets a stalled primary hand off to the next mirror.
+DOWNLOAD_TIMEOUT="${KAMI_FONT_DOWNLOAD_TIMEOUT:-180}"
+SOURCE_TIMEOUT="${KAMI_FONT_SOURCE_TIMEOUT:-60}"
+DEADLINE=$(( $(date +%s) + DOWNLOAD_TIMEOUT ))
+
+remaining_timeout() {
+  local remaining=$(( DEADLINE - $(date +%s) ))
+  [ "$remaining" -gt 0 ] || return 1
+  if [ "$remaining" -gt "$SOURCE_TIMEOUT" ]; then
+    remaining="$SOURCE_TIMEOUT"
+  fi
+  printf '%s\n' "$remaining"
+}
+
 MIN_SIZE_CN=10000000  # 10MB for TsangerJinKai (large CJK glyph set)
 MIN_SIZE_KO=6500000   # 6.5MB for Source Han Serif K (Adobe full subset)
 
@@ -106,66 +122,46 @@ refresh_fontconfig() {
   fi
 }
 
-download_tsanger() {
+download_font() {
   local cn_name="$1"
   local local_name="$2"
+  local min_size="$3"
   local target="$FONT_DIR/$local_name"
+  local url timeout
 
-  # Source 1: official tsanger.cn
-  local official_url="https://tsanger.cn/download/${cn_name}"
-  echo "  Trying: tsanger.cn (official)"
-  if curl --retry 2 --connect-timeout 15 --max-time 300 -fSL "$official_url" -o "$target.$TMP_SUFFIX" 2>/dev/null; then
-    if check_size "$target.$TMP_SUFFIX" "$MIN_SIZE_CN"; then
-      mv "$target.$TMP_SUFFIX" "$target"
-      echo "  OK: $local_name downloaded ($(du -h "$target" | cut -f1))"
-      return 0
+  # Source 1 (Tsanger only): official tsanger.cn; then CDN mirrors.
+  if [ -n "$cn_name" ]; then
+    echo "  Trying: tsanger.cn (official)"
+    if timeout=$(remaining_timeout) && \
+      curl --connect-timeout 15 --max-time "$timeout" -fSL "https://tsanger.cn/download/${cn_name}" -o "$target.$TMP_SUFFIX" 2>/dev/null; then
+      if check_size "$target.$TMP_SUFFIX" "$min_size"; then
+        mv "$target.$TMP_SUFFIX" "$target"
+        echo "  OK: $local_name downloaded ($(du -h "$target" | cut -f1))"
+        return 0
+      fi
+      rm -f "$target.$TMP_SUFFIX"
     else
       rm -f "$target.$TMP_SUFFIX"
     fi
-  else
-    rm -f "$target.$TMP_SUFFIX"
   fi
 
-  # Source 2+: CDN mirrors (already named TsangerJinKai02-W0x.ttf)
   for src in "${MIRROR_SOURCES[@]}"; do
-    local url="$src/$local_name"
+    url="$src/$local_name"
     echo "  Trying: $url"
-    if curl --retry 2 --connect-timeout 15 --max-time 300 -fSL "$url" -o "$target.$TMP_SUFFIX" 2>/dev/null; then
-      if check_size "$target.$TMP_SUFFIX" "$MIN_SIZE_CN"; then
+    if timeout=$(remaining_timeout) && \
+      curl --connect-timeout 15 --max-time "$timeout" -fSL "$url" -o "$target.$TMP_SUFFIX" 2>/dev/null; then
+      if check_size "$target.$TMP_SUFFIX" "$min_size"; then
         mv "$target.$TMP_SUFFIX" "$target"
         echo "  OK: $local_name downloaded ($(du -h "$target" | cut -f1))"
         return 0
-      else
-        rm -f "$target.$TMP_SUFFIX"
       fi
+      rm -f "$target.$TMP_SUFFIX"
     else
       rm -f "$target.$TMP_SUFFIX"
-    fi
-  done
-
-  echo "  ERROR: all sources failed for $local_name"
-  return 1
-}
-
-download_ko_serif() {
-  local local_name="$1"
-  local target="$FONT_DIR/$local_name"
-
-  # CDN mirrors only: Source Han Serif K has no single official direct-download
-  # URL, so we serve the committed OTFs from the same jsDelivr/jsdmirror gh path.
-  for src in "${MIRROR_SOURCES[@]}"; do
-    local url="$src/$local_name"
-    echo "  Trying: $url"
-    if curl --retry 2 --connect-timeout 15 --max-time 300 -fSL "$url" -o "$target.$TMP_SUFFIX" 2>/dev/null; then
-      if check_size "$target.$TMP_SUFFIX" "$MIN_SIZE_KO"; then
-        mv "$target.$TMP_SUFFIX" "$target"
-        echo "  OK: $local_name downloaded ($(du -h "$target" | cut -f1))"
-        return 0
-      else
-        rm -f "$target.$TMP_SUFFIX"
+      if ! remaining_timeout >/dev/null; then
+        echo "  ERROR: request session reached shared download deadline (${DOWNLOAD_TIMEOUT}s) for $local_name"
+        return 1
       fi
-    else
-      rm -f "$target.$TMP_SUFFIX"
     fi
   done
 
@@ -178,64 +174,61 @@ download_ko_serif() {
 # nothing to download or register. These branches are skipped inside a Claude
 # Desktop skill, whose assets/fonts has the large fonts stripped out.
 
-cn_failed=0
+mkdir -p "$FONT_DIR"
+pids=()
 if cn_present_in "$REPO_FONT_DIR"; then
   echo "OK: TsangerJinKai fonts present in repo checkout ($REPO_FONT_DIR)"
+elif cn_present_in "$FONT_DIR"; then
+  echo "OK: TsangerJinKai fonts present ($FONT_DIR)"
 else
-  mkdir -p "$FONT_DIR"
-  if cn_present_in "$FONT_DIR"; then
-    echo "OK: TsangerJinKai fonts present ($FONT_DIR)"
-  else
-    echo "Downloading TsangerJinKai fonts to $FONT_DIR ..."
-    for i in "${!CN_NAMES[@]}"; do
-      cn_name="${CN_NAMES[$i]}"
-      local_name="${CN_LOCAL_NAMES[$i]}"
-      if check_size "$FONT_DIR/$local_name" "$MIN_SIZE_CN"; then
-        echo "  OK: $local_name already present"
-        continue
-      fi
-      if ! download_tsanger "$cn_name" "$local_name"; then
-        cn_failed=$((cn_failed + 1))
-      fi
-    done
-    if [[ "$cn_failed" -gt 0 ]]; then
-      echo ""
-      echo "Some TsangerJinKai files could not be downloaded. Alternatives:"
-      echo "  1. Install Source Han Serif SC: brew install --cask font-source-han-serif-sc"
-      echo "  2. Copy TsangerJinKai02-W04.ttf and W05.ttf manually into $FONT_DIR"
-      # Don't exit yet, try the KO recovery too so a Korean-only user still gets KO fonts.
+  echo "Downloading TsangerJinKai fonts to $FONT_DIR ..."
+  for i in "${!CN_NAMES[@]}"; do
+    cn_name="${CN_NAMES[$i]}"
+    local_name="${CN_LOCAL_NAMES[$i]}"
+    if check_size "$FONT_DIR/$local_name" "$MIN_SIZE_CN"; then
+      echo "  OK: $local_name already present"
+      continue
     fi
-  fi
+    download_font "$cn_name" "$local_name" "$MIN_SIZE_CN" &
+    pids+=("$!")
+  done
 fi
 
-ko_failed=0
 if ko_present_in "$REPO_FONT_DIR"; then
   echo "OK: Source Han Serif K fonts present in repo checkout ($REPO_FONT_DIR)"
+elif ko_present_in "$FONT_DIR"; then
+  echo "OK: Source Han Serif K fonts present ($FONT_DIR)"
 else
-  mkdir -p "$FONT_DIR"
-  if ko_present_in "$FONT_DIR"; then
-    echo "OK: Source Han Serif K fonts present ($FONT_DIR)"
-  else
-    echo "Downloading Source Han Serif K fonts to $FONT_DIR ..."
-    for local_name in "${KO_NAMES[@]}"; do
-      if check_size "$FONT_DIR/$local_name" "$MIN_SIZE_KO"; then
-        echo "  OK: $local_name already present"
-        continue
-      fi
-      if ! download_ko_serif "$local_name"; then
-        ko_failed=$((ko_failed + 1))
-      fi
-    done
-    if [[ "$ko_failed" -gt 0 ]]; then
-      echo ""
-      echo "Some Source Han Serif K files could not be downloaded. Alternatives:"
-      echo "  1. Download from https://github.com/adobe-fonts/source-han-serif/releases"
-      echo "  2. Copy SourceHanSerifKR-Regular.otf and -Medium.otf manually into $FONT_DIR"
+  echo "Downloading Source Han Serif K fonts to $FONT_DIR ..."
+  for local_name in "${KO_NAMES[@]}"; do
+    if check_size "$FONT_DIR/$local_name" "$MIN_SIZE_KO"; then
+      echo "  OK: $local_name already present"
+      continue
     fi
-  fi
+    download_font "" "$local_name" "$MIN_SIZE_KO" &
+    pids+=("$!")
+  done
 fi
 
-if [[ "$cn_failed" -gt 0 || "$ko_failed" -gt 0 ]]; then
+if [ "${#pids[@]}" -gt 0 ]; then
+  for pid in "${pids[@]}"; do
+    wait "$pid" || failed_jobs=$((failed_jobs + 1))
+  done
+fi
+
+if [[ "${failed_jobs:-0}" -gt 0 ]]; then
+  if ! cn_present_in "$REPO_FONT_DIR" && ! cn_present_in "$FONT_DIR"; then
+    echo ""
+    echo "Some TsangerJinKai files could not be downloaded. Alternatives:"
+    echo "  1. Install Source Han Serif SC: brew install --cask font-source-han-serif-sc"
+    echo "  2. Copy TsangerJinKai02-W04.ttf and W05.ttf manually into $FONT_DIR"
+  fi
+  if ! ko_present_in "$REPO_FONT_DIR" && ! ko_present_in "$FONT_DIR"; then
+    echo ""
+    echo "Some Source Han Serif K files could not be downloaded. Alternatives:"
+    echo "  1. Download from https://github.com/adobe-fonts/source-han-serif/releases"
+    echo "  2. Copy SourceHanSerifKR-Regular.otf and -Medium.otf manually into $FONT_DIR"
+  fi
   exit 1
 fi
 
