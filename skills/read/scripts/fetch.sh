@@ -39,12 +39,29 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 LOCAL_ERR="$(mktemp)"
 trap 'rm -f "$LOCAL_ERR"' EXIT
 
+# Proxy tiers share one deadline so a slow service cannot hold the caller
+# through two retries and then another service's two retries. Each attempt is
+# capped at 20s and the remaining budget is passed to curl as --max-time.
+PROXY_BUDGET="${FETCH_PROXY_BUDGET:-45}"
+PROXY_ATTEMPT_TIMEOUT=20
+
+_proxy_attempt_timeout() {
+  local remaining=$(( PROXY_DEADLINE - $(date +%s) ))
+  [ "$remaining" -gt 0 ] || return 1
+  if [ "$remaining" -gt "$PROXY_ATTEMPT_TIMEOUT" ]; then
+    remaining="$PROXY_ATTEMPT_TIMEOUT"
+  fi
+  printf '%s\n' "$remaining"
+}
+
 # shellcheck disable=SC2329,SC2317  # called indirectly via _with_retry / _try_once
 _curl() {
+  local max_time="$1"
+  shift
   if [ -n "$PROXY" ]; then
-    https_proxy="$PROXY" http_proxy="$PROXY" curl -sfL --connect-timeout 10 --max-time 30 "$@"
+    https_proxy="$PROXY" http_proxy="$PROXY" curl -sfL --connect-timeout 10 --max-time "$max_time" "$@"
   else
-    curl -sfL --connect-timeout 10 --max-time 30 "$@"
+    curl -sfL --connect-timeout 10 --max-time "$max_time" "$@"
   fi
 }
 
@@ -67,9 +84,13 @@ _try_once() {
 }
 
 _with_retry() {
-  _try_once "$@" && return 0
+  local timeout
+  timeout=$(_proxy_attempt_timeout) || return 1
+  _try_once _curl "$timeout" "$@" && return 0
+  timeout=$(_proxy_attempt_timeout) || return 1
   sleep 2
-  _try_once "$@" && return 0
+  timeout=$(_proxy_attempt_timeout) || return 1
+  _try_once _curl "$timeout" "$@" && return 0
   return 1
 }
 
@@ -99,6 +120,7 @@ if [ -n "${DEEPSEEK_API_KEY:-}" ]; then
 fi
 
 # Tier 3: defuddle.md (third party; user opted in via --use-proxy).
+PROXY_DEADLINE=$(( $(date +%s) + PROXY_BUDGET ))
 if OUT=$(_with_retry _curl "https://defuddle.md/$URL"); then
   echo "[fetch] tier=defuddle status=ok" >&2
   echo "$OUT"
