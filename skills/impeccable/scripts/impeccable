@@ -199,7 +199,7 @@ fetch_url() {
   fetch_error=""
   if command -v curl >/dev/null 2>&1; then
     fetch_result=0
-    metadata=$(curl -fsSL --retry 2 -w '%{http_code} %{url_effective} %{errormsg}' -o "$tmp" "$1" 2>/dev/null) || fetch_result=$?
+    metadata=$(curl -fsSL --retry 2 --connect-timeout 10 --max-time 120 -w '%{http_code} %{url_effective} %{errormsg}' -o "$tmp" "$1" 2>/dev/null) || fetch_result=$?
     http_status=${metadata%% *}
     effective_url=${metadata#* }
     curl_msg=${effective_url#* }
@@ -217,7 +217,7 @@ fetch_url() {
     return "$fetch_result"
   elif command -v wget >/dev/null 2>&1; then
     fetch_result=0
-    wget_out=$(wget -O "$tmp" "$1" 2>&1) || fetch_result=$?
+    wget_out=$(wget --timeout=30 --tries=2 -O "$tmp" "$1" 2>&1) || fetch_result=$?
     newline='
 '
     fetch_error="wget exit $fetch_result: ${wget_out##*$newline}"
